@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rośliny - Encyklopedia Akwarystyczna</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .search-box { width: 100%; padding: 0.75rem 1rem; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 1.25rem; box-sizing: border-box; }
+    .plant-list { list-style: none; padding: 0; margin: 0; }
+    .plant-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    .plant-item:hover { background: #f8fafc; }
+    .plant-item a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 1.05rem; }
+    .plant-item a:hover { text-decoration: underline; }
+    .badge-ready { background: #dcfce7; color: #166534; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; }
+    .btn-back { display: inline-block; background: #e2e8f0; color: var(--text-main); padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin-bottom: 1.5rem; cursor: pointer; border: none; }
+    .detail-section { margin-top: 1.5rem; }
+    .detail-section h3 { color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>4. Rośliny</h1>
+  <p>Alfabetyczna baza gatunków, wymagania i pielęgnacja</p>
+</header>
+
+<nav class="breadcrumb">
+  <a href="index.html">&larr; Spis Treści</a> / <a href="rosliny.html">Rośliny</a> <span id="nav-current"></span>
+</nav>
+
+<main>
+  <section class="card" id="list-view">
+    <h2>Katalog gatunków (A–Z)</h2>
+    <input type="text" id="search" class="search-box" placeholder="Szukaj rośliny po nazwie (np. Eleocharis, Anubias, Rotala)..." onkeyup="filterPlants()">
+    <div id="loading">Wczytywanie bazy roślin z pliku rosliny.csv...</div>
+    <ul class="plant-list" id="plant-list"></ul>
+  </section>
+
+  <section class="card" id="detail-view" style="display:none;">
+    <button class="btn-back" onclick="showList()">&larr; Powrót do listy alfabetycznej</button>
+    <h2 id="d-name"></h2>
+    <p id="d-lead" style="font-size: 1.05rem; color: var(--text-muted);"></p>
+
+    <div class="detail-section">
+      <h3>Charakterystyka i wymagania</h3>
+      <table class="specs" id="d-specs"></table>
+    </div>
+
+    <div class="detail-section" id="sec-sadzenie" style="display:none;">
+      <h3>Sadzenie</h3>
+      <p id="d-sadzenie"></p>
+    </div>
+
+    <div class="detail-section" id="sec-przycinanie" style="display:none;">
+      <h3>Przycinanie</h3>
+      <p id="d-przycinanie"></p>
+    </div>
+
+    <div class="detail-section" id="sec-opis" style="display:none;">
+      <h3>Opis rośliny</h3>
+      <p id="d-opis"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Encyklopedia Akwarystyczna &bull; Dział: Rośliny (Dane z pliku rosliny.csv)
+</footer>
+
+<script>
+  let plantsData = [];
+
+  function parseCSV(text) {
+    const lines = text.trim().split(/\r?\n/);
+    const headers = lines[0].split(';').map(h => h.trim());
+    return lines.slice(1).filter(line => line.trim() !== '').map(line => {
+      const values = line.split(';');
+      const obj = {};
+      headers.forEach((h, i) => {
+        obj[h] = (values[i] || '').trim();
+      });
+      return obj;
+    });
+  }
+
+  async function init() {
+    try {
+      const response = await fetch('rosliny.csv?v=' + Date.now());
+      const csvText = await response.text();
+      plantsData = parseCSV(csvText);
+      plantsData.sort((a, b) => a.Nazwa.localeCompare(b.Nazwa, 'pl'));
+      document.getElementById('loading').style.display = 'none';
+      renderList(plantsData);
+
+      const params = new URLSearchParams(window.location.search);
+      const target = params.get('gatunek');
+      if (target) {
+        const found = plantsData.find(p => p.Nazwa.toLowerCase().includes(target.toLowerCase()));
+        if (found) showDetail(found);
+      }
+    } catch (err) {
+      document.getElementById('loading').innerText = 'Błąd wczytywania pliku rosliny.csv. Upewnij się, że plik znajduje się w repozytorium.';
+    }
+  }
+
+  function renderList(items) {
+    const ul = document.getElementById('plant-list');
+    ul.innerHTML = '';
+    items.forEach(p => {
+      const hasFullDesc = p.Opis && p.Opis.length > 0;
+      const li = document.createElement('li');
+      li.className = 'plant-item';
+      li.innerHTML = `
+        <a href="?gatunek=${encodeURIComponent(p.Nazwa)}" onclick="event.preventDefault(); showDetailByName('${p.Nazwa.replace(/'/g, "\\'")}')">${p.Nazwa}</a>
+        ${hasFullDesc ? '<span class="badge-ready">Pełny opis</span>' : '<span class="badge-empty">Do uzupełnienia</span>'}
+      `;
+      ul.appendChild(li);
+    });
+  }
+
+  function filterPlants() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const filtered = plantsData.filter(p => p.Nazwa.toLowerCase().includes(q));
+    renderList(filtered);
+  }
+
+  function showDetailByName(name) {
+    const plant = plantsData.find(p => p.Nazwa === name);
+    if (plant) {
+      history.pushState(null, '', '?gatunek=' + encodeURIComponent(plant.Nazwa));
+      showDetail(plant);
+    }
+  }
+
+  function showDetail(p) {
+    document.getElementById('list-view').style.display = 'none';
+    document.getElementById('detail-view').style.display = 'block';
+    document.getElementById('nav-current').innerText = ' / ' + p.Nazwa;
+    document.getElementById('d-name').innerText = p.Nazwa;
+
+    const fields = [
+      ['Typ', p.Typ],
+      ['Pochodzenie', p.Pochodzenie],
+      ['Wysokość', p.Wysokosc],
+      ['Tempo wzrostu', p.Tempo_wzrostu],
+      ['Oświetlenie', p.Oswietlenie],
+      ['Dwutlenek węgla (CO2)', p.CO2],
+      ['Temperatura', p.Temp],
+      ['Twardość wody', p.Twardosc],
+      ['Kwasowość (pH)', p.Kwasowosc],
+      ['Nawożenie', p.Nawozy],
+      ['Długość dnia', p.Dlugosc_dnia],
+      ['Podmiany wody', p.Podmiany_wody]
+    ];
+
+    const specsTable = document.getElementById('d-specs');
+    specsTable.innerHTML = '';
+    fields.forEach(([label, val]) => {
+      const displayVal = val ? val : '<span class="badge-empty">Do uzupełnienia</span>';
+      specsTable.innerHTML += `<tr><th>${label}</th><td>${displayVal}</td></tr>`;
+    });
+
+    toggleTextSection('sec-sadzenie', 'd-sadzenie', p.Sadzenie);
+    toggleTextSection('sec-przycinanie', 'd-przycinanie', p.Przycinanie);
+    toggleTextSection('sec-opis', 'd-opis', p.Opis);
+    window.scrollTo(0, 0);
+  }
+
+  function toggleTextSection(secId, textId, content) {
+    const sec = document.getElementById(secId);
+    if (content) {
+      sec.style.display = 'block';
+      document.getElementById(textId).innerText = content;
+    } else {
+      sec.style.display = 'none';
+    }
+  }
+
+  function showList() {
+    history.pushState(null, '', 'rosliny.html');
+    document.getElementById('detail-view').style.display = 'none';
+    document.getElementById('list-view').style.display = 'block';
+    document.getElementById('nav-current').innerText = '';
+  }
+
+  init();
+</script>
+
+</body>
+</html>
