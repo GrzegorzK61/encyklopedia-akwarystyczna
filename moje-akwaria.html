@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moje akwaria - Encyklopedia Akwarystyczna</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .toolbar { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .btn { padding: 0.6rem 1.1rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn-add { background: var(--accent); color: white; }
+    .btn-del { background: #dc2626; color: white; }
+    .btn-sec { background: #e2e8f0; color: var(--text-main); }
+    .tank-row { display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.75rem; background: #fff; }
+    .tank-row a { font-weight: 600; font-size: 1.05rem; color: var(--accent); text-decoration: none; }
+    .tank-meta { font-size: 0.85rem; color: var(--text-muted); }
+    #form-panel { display: none; background: #f1f5f9; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--border); }
+    .form-grid { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+    .form-grid input { padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; width: 100%; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Moje akwaria</h1>
+  <p>Katalog zbiorników, dokumentacja techniczna i obsada</p>
+</header>
+
+<nav class="breadcrumb">
+  <a href="index.html">&larr; Powrót do Spisu Treści</a> / Moje akwaria
+</nav>
+
+<main>
+  <section class="card">
+    <h2>Zdefiniowane zbiorniki</h2>
+    
+    <div class="toolbar">
+      <button class="btn btn-add" onclick="toggleForm()">+ Dodaj akwarium</button>
+      <button class="btn btn-del" onclick="deleteSelected()">- Usuń zaznaczone</button>
+      <button class="btn btn-sec" onclick="exportCode()">Kopiuj kod listy do GitHuba</button>
+    </div>
+
+    <div id="form-panel">
+      <h3>Nowe akwarium</h3>
+      <div class="form-grid">
+        <input type="text" id="t-name" placeholder="Nazwa (np. Kostka 30L – Krewetkarium)">
+        <input type="text" id="t-dims" placeholder="Zbiornik (np. 30x30x35 cm, 31.5L, OptiWhite)">
+        <input type="text" id="t-bg" placeholder="Tło (np. Czarne / Mrożone)">
+        <input type="text" id="t-sub" placeholder="Podłoże (np. Aktywne / Piasek)">
+        <input type="text" id="t-light" placeholder="Oświetlenie (np. Chihiros C2)">
+      </div>
+      <button class="btn btn-add" onclick="saveTank()">Zapisz na liście</button>
+      <button class="btn btn-sec" onclick="toggleForm()">Anuluj</button>
+    </div>
+
+    <div id="tank-list">
+      <div class="tank-row" data-static="true">
+        <input type="checkbox" disabled title="Zbiornik zapisany na stałe w kodzie">
+        <div>
+          <a href="akwarium-250l.html">Akwarium 250L – Ameryka Południowa</a>
+          <div class="tank-meta">100&times;50&times;50 cm (OptiWhite 10 mm) &bull; Oświetlenie: 2&times; Skylight Hyperbar Fresh FM.45</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const STORAGE_KEY = 'enc_akwaria_custom';
+
+  function toggleForm() {
+    const p = document.getElementById('form-panel');
+    p.style.display = p.style.display === 'block' ? 'none' : 'block';
+  }
+
+  function loadTanks() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const list = document.getElementById('tank-list');
+    document.querySelectorAll('.dynamic-tank').forEach(el => el.remove());
+
+    saved.forEach((t, idx) => {
+      const row = document.createElement('div');
+      row.className = 'tank-row dynamic-tank';
+      row.innerHTML = `
+        <input type="checkbox" class="tank-chk" data-idx="${idx}">
+        <div>
+          <a href="javascript:void(0)" onclick="alert('Podgląd roboczy:\\nZbiornik: ${t.dims}\\nTło: ${t.bg}\\nPodłoże: ${t.sub}\\nŚwiatło: ${t.light}\\n\\nAby utworzyć stałą podstronę HTML dla tego akwarium, wyślij jego dane na czacie.')">${t.name}</a>
+          <div class="tank-meta">${t.dims} &bull; Oświetlenie: ${t.light}</div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function saveTank() {
+    const name = document.getElementById('t-name').value.trim();
+    if (!name) return alert('Podaj nazwę akwarium!');
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    saved.push({
+      name,
+      dims: document.getElementById('t-dims').value.trim(),
+      bg: document.getElementById('t-bg').value.trim(),
+      sub: document.getElementById('t-sub').value.trim(),
+      light: document.getElementById('t-light').value.trim()
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    toggleForm();
+    loadTanks();
+  }
+
+  function deleteSelected() {
+    const chks = document.querySelectorAll('.tank-chk:checked');
+    if (!chks.length) return alert('Zaznacz pole wyboru przy akwarium, które chcesz usunąć.');
+    let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const toRemove = Array.from(chks).map(c => Number(c.dataset.idx));
+    saved = saved.filter((_, i) => !toRemove.includes(i));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    loadTanks();
+  }
+
+  function exportCode() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (!saved.length) return alert('Brak nowych roboczych akwariów do wyeksportowania.');
+    navigator.clipboard.writeText(JSON.stringify(saved, null, 2));
+    alert('Dane nowych zbiorników skopiowano do schowka! Wklej je na czacie, a utworzę dla nich stałe podstrony HTML na GitHuba.');
+  }
+
+  loadTanks();
+</script>
+
+</body>
+</html>
