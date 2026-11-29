@@ -1,2 +1,2 @@
 # encyklopedia-akwarystyczna
-Projekt pełnego, wyczerpującego i uporządkowanego zbioru wiedzy o akwarystyce - w budowie.
+Projekt zbioru wiedzy o akwarystyce słodkowodnej - w budowie.
