@@ -221,3 +221,202 @@
       if (splitSlash) {
         raw.split('/').forEach(part => {
           const clean = part.trim();
+if (clean) set.add(clean);
+});
+} else {
+set.add(raw.trim());
+}
+});
+Array.from(set).sort((a, b) => a.localeCompare(b, 'pl')).forEach(val => {
+const opt = document.createElement('option');
+opt.value = val;
+opt.textContent = val;
+select.appendChild(opt);
+});
+}
+async function init() {
+try {
+const response = await fetch('rosliny.csv?v=' + Date.now());
+const csvText = await response.text();
+plantsData = parseCSV(csvText);
+plantsData.sort((a, b) => a.Nazwa.localeCompare(b.Nazwa, 'pl'));
+populateSelect('f-plan', 'Plan_akwarium', true);
+populateSelect('f-typ', 'Typ_wzrostu', true);
+populateSelect('f-strefa', 'Mikrosiedlisko_strefa', true);
+populateSelect('f-region', 'Region_geograficzny', true);
+populateSelect('f-trudnosc', 'Trudnosc_hodowli', true);
+populateSelect('f-swiatlo', 'Oswietlenie_poziom', true);
+populateSelect('f-co2', 'CO2_wymagania', false);
+populateSelect('f-tempo', 'Tempo_wzrostu', true);
+document.getElementById('loading').style.display = 'none';
+applyFilters();
+const params = new URLSearchParams(window.location.search);
+const target = params.get('gatunek');
+if (target) {
+const found = plantsData.find(p => p.Nazwa.toLowerCase().includes(target.toLowerCase()));
+if (found) showDetail(found);
+}
+} catch (err) {
+document.getElementById('loading').innerText = 'Błąd wczytywania pliku rosliny.csv. Sprawdź, czy plik znajduje się w repozytorium.';
+}
+}
+function matchToken(fieldValue, selectedToken) {
+if (!selectedToken) return true;
+if (!fieldValue) return false;
+return fieldValue.toLowerCase().includes(selectedToken.toLowerCase());
+}
+function applyFilters() {
+const q = document.getElementById('search').value.trim().toLowerCase();
+const fPlan = document.getElementById('f-plan').value;
+const fTyp = document.getElementById('f-typ').value;
+const fStrefa = document.getElementById('f-strefa').value;
+const fRegion = document.getElementById('f-region').value;
+const fTrudnosc = document.getElementById('f-trudnosc').value;
+const fSwiatlo = document.getElementById('f-swiatlo').value;
+const fCo2 = document.getElementById('f-co2').value;
+const fTempo = document.getElementById('f-tempo').value;
+const uLitraz = parseFloat(document.getElementById('f-litraz').value);
+const uTemp = parseFloat(document.getElementById('f-temp').value);
+const uPh = parseFloat(document.getElementById('f-ph').value);
+const uGh = parseFloat(document.getElementById('f-gh').value);
+const filtered = plantsData.filter(p => {
+if (q) {
+const inLat = p.Nazwa.toLowerCase().includes(q);
+const inPl = (p.Nazwa_polska_potoczna || '').toLowerCase().includes(q);
+if (!inLat && !inPl) return false;
+}
+if (!matchToken(p.Plan_akwarium, fPlan)) return false;
+if (!matchToken(p.Typ_wzrostu, fTyp)) return false;
+if (!matchToken(p.Mikrosiedlisko_strefa, fStrefa)) return false;
+if (!matchToken(p.Region_geograficzny, fRegion)) return false;
+if (!matchToken(p.Trudnosc_hodowli, fTrudnosc)) return false;
+if (!matchToken(p.Oswietlenie_poziom, fSwiatlo)) return false;
+if (fCo2 && p.CO2_wymagania !== fCo2) return false;
+if (!matchToken(p.Tempo_wzrostu, fTempo)) return false;
+// Filtry liczbowe
+if (!isNaN(uLitraz) && p.Min_litraz_L && uLitraz < parseFloat(p.Min_litraz_L)) return false;
+if (!isNaN(uTemp)) {
+if (p.Temp_min_C && uTemp < parseFloat(p.Temp_min_C)) return false;
+if (p.Temp_max_C && uTemp > parseFloat(p.Temp_max_C)) return false;
+}
+if (!isNaN(uPh)) {
+if (p.pH_min && uPh < parseFloat(p.pH_min)) return false;
+if (p.pH_max && uPh > parseFloat(p.pH_max)) return false;
+}
+if (!isNaN(uGh)) {
+if (p.GH_min_dGH && uGh < parseFloat(p.GH_min_dGH)) return false;
+if (p.GH_max_dGH && uGh > parseFloat(p.GH_max_dGH)) return false;
+}
+return true;
+});
+document.getElementById('results-count').innerText = Wyświetlono: ${filtered.length} z ${plantsData.length} gatunków;
+renderList(filtered);
+}
+function resetFilters() {
+document.getElementById('search').value = '';
+['f-plan', 'f-typ', 'f-strefa', 'f-region', 'f-trudnosc', 'f-swiatlo', 'f-co2', 'f-tempo'].forEach(id => {
+document.getElementById(id).value = '';
+});
+['f-litraz', 'f-temp', 'f-ph', 'f-gh'].forEach(id => {
+document.getElementById(id).value = '';
+});
+applyFilters();
+}
+function renderList(items) {
+const ul = document.getElementById('plant-list');
+ul.innerHTML = '';
+if (items.length === 0) {
+ul.innerHTML = 'Brak roślin spełniających wybrane kryteria filtrowania.';
+return;
+}
+items.forEach(p => {
+const li = document.createElement('li');
+li.className = 'plant-item';
+const safeName = p.Nazwa.replace(/'/g, "\'");
+li.innerHTML = <div class="plant-title-wrap"> <a href="?gatunek=${encodeURIComponent(p.Nazwa)}" onclick="event.preventDefault(); showDetailByName('${safeName}')">${p.Nazwa}</a> ${p.Nazwa_polska_potoczna ?${p.Nazwa_polska_potoczna}: ''} </div> <div class="plant-tags"> ${p.Plan_akwarium ?${p.Plan_akwarium}: ''} ${p.Typ_wzrostu ?${p.Typ_wzrostu}: ''} ${p.Trudnosc_hodowli ?Trudność: ${p.Trudnosc_hodowli}: ''} </div>;
+ul.appendChild(li);
+});
+}
+function showDetailByName(name) {
+const plant = plantsData.find(p => p.Nazwa === name);
+if (plant) {
+history.pushState(null, '', '?gatunek=' + encodeURIComponent(plant.Nazwa));
+showDetail(plant);
+}
+}
+function formatRange(minVal, maxVal, unit) {
+if (minVal && maxVal) return ${minVal} – ${maxVal} ${unit};
+if (minVal) return od ${minVal} ${unit};
+if (maxVal) return do ${maxVal} ${unit};
+return '';
+}
+function buildTable(targetId, rows) {
+const tbl = document.getElementById(targetId);
+tbl.innerHTML = '';
+rows.forEach(([label, val]) => {
+const displayVal = val ? val : 'Brak danych';
+tbl.innerHTML += <tr><th>${label}</th><td>${displayVal}</td></tr>;
+});
+}
+function showDetail(p) {
+document.getElementById('list-view').style.display = 'none';
+document.getElementById('detail-view').style.display = 'block';
+document.getElementById('nav-current').innerText = ' / ' + p.Nazwa;
+document.getElementById('d-name').innerText = p.Nazwa;
+document.getElementById('d-pl-name').innerText = p.Nazwa_polska_potoczna || '';
+const classRows = [
+['Typ wzrostu', p.Typ_wzrostu],
+['Plan w akwarium', p.Plan_akwarium],
+['Mikrosiedlisko / strefa', p.Mikrosiedlisko_strefa],
+['Region geograficzny', p.Region_geograficzny],
+['Pochodzenie szczegółowe', p.Pochodzenie_szczegolowe],
+['Trudność hodowli', p.Trudnosc_hodowli],
+['Minimalny litraż zbiornika', p.Min_litraz_L ? ${p.Min_litraz_L} L : ''],
+['Docelowa wysokość', formatRange(p.Wysokosc_min_cm, p.Wysokosc_max_cm, 'cm')],
+['Tempo wzrostu', p.Tempo_wzrostu]
+];
+const envRows = [
+['Poziom oświetlenia', p.Oswietlenie_poziom],
+['Oświetlenie (szczegóły)', p.Oswietlenie_opis],
+['Wymagania CO2', p.CO2_wymagania],
+['Temperatura wody', formatRange(p.Temp_min_C, p.Temp_max_C, '°C')],
+['Odczyn wody (pH)', formatRange(p.pH_min, p.pH_max, '')],
+['Twardość ogólna (GH)', formatRange(p.GH_min_dGH, p.GH_max_dGH, 'dGH')],
+['Twardość (opis)', p.Twardosc_opis],
+['Nawożenie', p.Nawozy],
+['Długość dnia świetlnego', p.Dlugosc_dnia_h],
+['Podmiany wody', p.Podmiany_wody]
+];
+buildTable('d-specs-class', classRows);
+buildTable('d-specs-env', envRows);
+toggleTextSection('sec-opis', 'd-opis', p.Opis);
+toggleTextSection('sec-sadzenie', 'd-sadzenie', p.Sadzenie);
+toggleTextSection('sec-przycinanie', 'd-przycinanie', p.Przycinanie);
+window.scrollTo(0, 0);
+}
+function toggleTextSection(secId, textId, content) {
+const sec = document.getElementById(secId);
+if (content) {
+sec.style.display = 'block';
+document.getElementById(textId).innerText = content;
+} else {
+sec.style.display = 'none';
+}
+}
+function showList() {
+history.pushState(null, '', 'rosliny.html');
+document.getElementById('detail-view').style.display = 'none';
+document.getElementById('list-view').style.display = 'block';
+document.getElementById('nav-current').innerText = '';
+}
+window.addEventListener('popstate', () => {
+const params = new URLSearchParams(window.location.search);
+const target = params.get('gatunek');
+if (target) {
+const found = plantsData.find(p => p.Nazwa.toLowerCase().includes(target.toLowerCase()));
+if (found) showDetail(found);
+} else {
+showList();
+}
+});
+init();
