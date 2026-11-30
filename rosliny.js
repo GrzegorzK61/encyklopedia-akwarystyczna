@@ -283,7 +283,13 @@ function showDetail(p) {
   document.getElementById('d-pl-name').innerText = p.Nazwa_polska_potoczna || '';
   
   // Przycisk wyszukiwania zdjęć online
-  document.getElementById('d-google-img').href = 'https://google.com' + encodeURIComponent(p.Nazwa + ' aquarium plant');
+  // document.getElementById('d-google-img').href = 'https://google.com' + encodeURIComponent(p.Nazwa + ' aquarium plant');
+  // Przycisk wyszukiwania zdjęć online
+  var googleUrl = new URL('https://google.com');
+  googleUrl.searchParams.set('tbm', 'isch');
+  googleUrl.searchParams.set('q', p.Nazwa + ' aquarium plant');
+  document.getElementById('d-google-img').href = googleUrl.toString();
+
 
   // Automatyczne ładowanie zdjęcia img/[LP].jpg (ukrywa ramkę jeśli brak pliku)
   var photoBox = document.getElementById('d-photo-box');
