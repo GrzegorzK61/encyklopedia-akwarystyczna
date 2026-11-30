@@ -201,8 +201,10 @@
       if (row.some(cell => cell !== '')) rows.push(row);
     }
 
-    const headers = rows[0];
-    return rows.slice(1).map(r => {
+    // const headers = rows[0];
+    // return rows.slice(1).map(r => {
+    const headers = rows.shift();
+    return rows.map(r => {
       const obj = {};
       headers.forEach((h, idx) => {
         obj[h] = r[idx] || '';
