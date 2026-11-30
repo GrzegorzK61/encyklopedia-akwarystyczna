@@ -27,12 +27,18 @@
     .tag { font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 4px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
     .tag-plan { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; font-weight: 500; }
     .btn-back { display: inline-block; background: #e2e8f0; color: var(--text-main); padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin-bottom: 1.5rem; cursor: pointer; border: none; }
-    .detail-subtitle { font-size: 1.1rem; color: var(--text-muted); margin-top: -0.3rem; margin-bottom: 1.25rem; font-weight: 500; }
+    .detail-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .detail-title-area { flex: 1; min-width: 260px; }
+    .detail-subtitle { font-size: 1.1rem; color: var(--text-muted); margin-top: -0.3rem; margin-bottom: 1rem; font-weight: 500; }
+    .plant-photo-box { max-width: 340px; width: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #f8fafc; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .plant-photo-box img { width: 100%; height: auto; display: block; }
+    .btn-img-search { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 0.5rem 0.9rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.88rem; border: 1px solid #99f6e4; }
+    .btn-img-search:hover { background: #99f6e4; }
     .detail-section { margin-top: 1.75rem; }
     .detail-section h3 { color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; margin-bottom: 0.75rem; }
     .specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1rem; }
     .error-msg { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 1rem; border-radius: 6px; }
-    @media (max-width: 600px) { .specs-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .specs-grid { grid-template-columns: 1fr; } .plant-photo-box { max-width: 100%; } }
   </style>
 </head>
 <body>
@@ -122,8 +128,17 @@
 
   <section class="card" id="detail-view" style="display:none;">
     <button class="btn-back" onclick="showList()">&larr; Powrót do listy alfabetycznej</button>
-    <h2 id="d-name"></h2>
-    <div class="detail-subtitle" id="d-pl-name"></div>
+    
+    <div class="detail-header">
+      <div class="detail-title-area">
+        <h2 id="d-name"></h2>
+        <div class="detail-subtitle" id="d-pl-name"></div>
+        <a id="d-google-img" class="btn-img-search" href="#" target="_blank" rel="noopener">Zobacz zdjęcia tego gatunku w Google &rarr;</a>
+      </div>
+      <div class="plant-photo-box" id="d-photo-box" style="display:none;">
+        <img id="d-photo" src="" alt="Zdjęcie rośliny">
+      </div>
+    </div>
 
     <div class="specs-grid">
       <div class="detail-section" style="margin-top:0;">
