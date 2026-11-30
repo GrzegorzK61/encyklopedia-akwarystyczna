@@ -285,7 +285,8 @@ function showDetail(p) {
   // Przycisk wyszukiwania zdjęć online
   // document.getElementById('d-google-img').href = 'https://google.com' + encodeURIComponent(p.Nazwa + ' aquarium plant');
   // Przycisk wyszukiwania zdjęć online
-  var googleUrl = new URL('https://google.com');
+  // var googleUrl = new URL('https://google.com');
+  var googleUrl = new URL('https://google.com' + '/search');
   googleUrl.searchParams.set('tbm', 'isch');
   googleUrl.searchParams.set('q', p.Nazwa + ' aquarium plant');
   document.getElementById('d-google-img').href = googleUrl.toString();
