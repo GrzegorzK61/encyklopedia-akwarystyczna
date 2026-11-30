@@ -6,16 +6,32 @@
   <title>Rośliny - Encyklopedia Akwarystyczna</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .search-box { width: 100%; padding: 0.75rem 1rem; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 1.25rem; box-sizing: border-box; }
+    .search-box { width: 100%; padding: 0.75rem 1rem; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 1rem; box-sizing: border-box; }
+    .filters-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; }
+    .filters-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .filters-header h3 { margin: 0; font-size: 1rem; color: var(--accent); }
+    .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.65rem; }
+    .filter-group label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .filter-group select, .filter-group input { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.88rem; background: #fff; box-sizing: border-box; }
+    .numeric-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.65rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #cbd5e1; }
+    .btn-reset { background: #e2e8f0; color: var(--text-main); border: none; padding: 0.35rem 0.75rem; border-radius: 5px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .btn-reset:hover { background: #cbd5e1; }
+    .results-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--text-muted); }
     .plant-list { list-style: none; padding: 0; margin: 0; }
-    .plant-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    .plant-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); transition: background 0.15s; flex-wrap: wrap; }
     .plant-item:hover { background: #f8fafc; }
-    .plant-item a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 1.05rem; }
-    .plant-item a:hover { text-decoration: underline; }
-    .badge-ready { background: #dcfce7; color: #166534; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; }
+    .plant-title-wrap a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 1.05rem; }
+    .plant-title-wrap a:hover { text-decoration: underline; }
+    .plant-pl { display: block; font-size: 0.85rem; color: var(--text-muted); }
+    .plant-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .tag { font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 4px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+    .tag-plan { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; font-weight: 500; }
     .btn-back { display: inline-block; background: #e2e8f0; color: var(--text-main); padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin-bottom: 1.5rem; cursor: pointer; border: none; }
-    .detail-section { margin-top: 1.5rem; }
-    .detail-section h3 { color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+    .detail-subtitle { font-size: 1.1rem; color: var(--text-muted); margin-top: -0.3rem; margin-bottom: 1.25rem; font-weight: 500; }
+    .detail-section { margin-top: 1.75rem; }
+    .detail-section h3 { color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; margin-bottom: 0.75rem; }
+    .specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1rem; }
+    @media (max-width: 600px) { .specs-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -26,13 +42,79 @@
 </header>
 
 <nav class="breadcrumb">
-  <a href="index.html">&larr; Spis Treści</a> / <a href="rosliny.html">Rośliny</a> <span id="nav-current"></span>
+  <a href="index.html">&larr; Spis Treści</a> / <a href="rosliny.html" onclick="event.preventDefault(); showList();">Rośliny</a> <span id="nav-current"></span>
 </nav>
 
 <main>
   <section class="card" id="list-view">
     <h2>Katalog gatunków (A–Z)</h2>
-    <input type="text" id="search" class="search-box" placeholder="Szukaj rośliny po nazwie (np. Eleocharis, Anubias, Rotala)..." onkeyup="filterPlants()">
+    <input type="text" id="search" class="search-box" placeholder="Szukaj po nazwie łacińskiej lub polskiej (np. Eleocharis, Ponikło, Bucefalandra)..." oninput="applyFilters()">
+
+    <div class="filters-box">
+      <div class="filters-header">
+        <h3>Filtrowanie bazy roślin</h3>
+        <button class="btn-reset" onclick="resetFilters()">Wyczyść filtry</button>
+      </div>
+      
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label for="f-plan">Plan w akwarium</label>
+          <select id="f-plan" onchange="applyFilters()"><option value="">Wszystkie plany</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-typ">Typ wzrostu</label>
+          <select id="f-typ" onchange="applyFilters()"><option value="">Wszystkie typy</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-strefa">Mikrosiedlisko / strefa</label>
+          <select id="f-strefa" onchange="applyFilters()"><option value="">Wszystkie strefy</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-region">Region geograficzny</label>
+          <select id="f-region" onchange="applyFilters()"><option value="">Wszystkie regiony</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-trudnosc">Trudność hodowli</label>
+          <select id="f-trudnosc" onchange="applyFilters()"><option value="">Dowolna trudność</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-swiatlo">Poziom oświetlenia</label>
+          <select id="f-swiatlo" onchange="applyFilters()"><option value="">Dowolne oświetlenie</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-co2">Wymagania CO2</label>
+          <select id="f-co2" onchange="applyFilters()"><option value="">Dowolne CO2</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-tempo">Tempo wzrostu</label>
+          <select id="f-tempo" onchange="applyFilters()"><option value="">Dowolne tempo</option></select>
+        </div>
+      </div>
+
+      <div class="numeric-filters">
+        <div class="filter-group">
+          <label for="f-litraz">Litraż Twojego akwarium (L)</label>
+          <input type="number" id="f-litraz" placeholder="np. 250" oninput="applyFilters()">
+        </div>
+        <div class="filter-group">
+          <label for="f-temp">Temperatura wody (°C)</label>
+          <input type="number" step="0.5" id="f-temp" placeholder="np. 24" oninput="applyFilters()">
+        </div>
+        <div class="filter-group">
+          <label for="f-ph">Odczyn wody (pH)</label>
+          <input type="number" step="0.1" id="f-ph" placeholder="np. 6.8" oninput="applyFilters()">
+        </div>
+        <div class="filter-group">
+          <label for="f-gh">Twardość ogólna (dGH)</label>
+          <input type="number" step="0.5" id="f-gh" placeholder="np. 8" oninput="applyFilters()">
+        </div>
+      </div>
+    </div>
+
+    <div class="results-bar">
+      <span id="results-count">Wczytywanie danych...</span>
+    </div>
+
     <div id="loading">Wczytywanie bazy roślin z pliku rosliny.csv...</div>
     <ul class="plant-list" id="plant-list"></ul>
   </section>
@@ -40,152 +122,102 @@
   <section class="card" id="detail-view" style="display:none;">
     <button class="btn-back" onclick="showList()">&larr; Powrót do listy alfabetycznej</button>
     <h2 id="d-name"></h2>
-    <p id="d-lead" style="font-size: 1.05rem; color: var(--text-muted);"></p>
+    <div class="detail-subtitle" id="d-pl-name"></div>
 
-    <div class="detail-section">
-      <h3>Charakterystyka i wymagania</h3>
-      <table class="specs" id="d-specs"></table>
+    <div class="specs-grid">
+      <div class="detail-section" style="margin-top:0;">
+        <h3>Klasyfikacja i pochodzenie</h3>
+        <table class="specs" id="d-specs-class"></table>
+      </div>
+      <div class="detail-section" style="margin-top:0;">
+        <h3>Wymagania siedliskowe i parametry</h3>
+        <table class="specs" id="d-specs-env"></table>
+      </div>
+    </div>
+
+    <div class="detail-section" id="sec-opis" style="display:none;">
+      <h3>Opis ogólny rośliny</h3>
+      <p id="d-opis"></p>
     </div>
 
     <div class="detail-section" id="sec-sadzenie" style="display:none;">
-      <h3>Sadzenie</h3>
+      <h3>Sadzenie i mocowanie</h3>
       <p id="d-sadzenie"></p>
     </div>
 
     <div class="detail-section" id="sec-przycinanie" style="display:none;">
-      <h3>Przycinanie</h3>
+      <h3>Przycinanie i pielęgnacja</h3>
       <p id="d-przycinanie"></p>
-    </div>
-
-    <div class="detail-section" id="sec-opis" style="display:none;">
-      <h3>Opis rośliny</h3>
-      <p id="d-opis"></p>
     </div>
   </section>
 </main>
 
 <footer>
-  Encyklopedia Akwarystyczna &bull; Dział: Rośliny (Dane z pliku rosliny.csv)
+  Encyklopedia Akwarystyczna &bull; Dział: Rośliny (Baza: rosliny.csv)
 </footer>
 
 <script>
   let plantsData = [];
 
+  // Parser CSV obsługujący średniki oraz cudzysłowy
   function parseCSV(text) {
-    const lines = text.trim().split(/\r?\n/);
-    const headers = lines[0].split(';').map(h => h.trim());
-    return lines.slice(1).filter(line => line.trim() !== '').map(line => {
-      const values = line.split(';');
+    const rows = [];
+    let row = [];
+    let cur = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cur += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ';') {
+          row.push(cur.trim());
+          cur = '';
+        } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+          if (ch === '\r') i++;
+          row.push(cur.trim());
+          if (row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+    }
+    if (cur.length > 0 || row.length > 0) {
+      row.push(cur.trim());
+      if (row.some(cell => cell !== '')) rows.push(row);
+    }
+
+    const headers = rows[0];
+    return rows.slice(1).map(r => {
       const obj = {};
-      headers.forEach((h, i) => {
-        obj[h] = (values[i] || '').trim();
+      headers.forEach((h, idx) => {
+        obj[h] = r[idx] || '';
       });
       return obj;
     });
   }
 
-  async function init() {
-    try {
-      const response = await fetch('rosliny.csv?v=' + Date.now());
-      const csvText = await response.text();
-      plantsData = parseCSV(csvText);
-      plantsData.sort((a, b) => a.Nazwa.localeCompare(b.Nazwa, 'pl'));
-      document.getElementById('loading').style.display = 'none';
-      renderList(plantsData);
-
-      const params = new URLSearchParams(window.location.search);
-      const target = params.get('gatunek');
-      if (target) {
-        const found = plantsData.find(p => p.Nazwa.toLowerCase().includes(target.toLowerCase()));
-        if (found) showDetail(found);
-      }
-    } catch (err) {
-      document.getElementById('loading').innerText = 'Błąd wczytywania pliku rosliny.csv. Upewnij się, że plik znajduje się w repozytorium.';
-    }
-  }
-
-  function renderList(items) {
-    const ul = document.getElementById('plant-list');
-    ul.innerHTML = '';
-    items.forEach(p => {
-      const hasFullDesc = p.Opis && p.Opis.length > 0;
-      const li = document.createElement('li');
-      li.className = 'plant-item';
-      li.innerHTML = `
-        <a href="?gatunek=${encodeURIComponent(p.Nazwa)}" onclick="event.preventDefault(); showDetailByName('${p.Nazwa.replace(/'/g, "\\'")}')">${p.Nazwa}</a>
-        ${hasFullDesc ? '<span class="badge-ready">Pełny opis</span>' : '<span class="badge-empty">Do uzupełnienia</span>'}
-      `;
-      ul.appendChild(li);
-    });
-  }
-
-  function filterPlants() {
-    const q = document.getElementById('search').value.toLowerCase();
-    const filtered = plantsData.filter(p => p.Nazwa.toLowerCase().includes(q));
-    renderList(filtered);
-  }
-
-  function showDetailByName(name) {
-    const plant = plantsData.find(p => p.Nazwa === name);
-    if (plant) {
-      history.pushState(null, '', '?gatunek=' + encodeURIComponent(plant.Nazwa));
-      showDetail(plant);
-    }
-  }
-
-  function showDetail(p) {
-    document.getElementById('list-view').style.display = 'none';
-    document.getElementById('detail-view').style.display = 'block';
-    document.getElementById('nav-current').innerText = ' / ' + p.Nazwa;
-    document.getElementById('d-name').innerText = p.Nazwa;
-
-    const fields = [
-      ['Typ', p.Typ],
-      ['Pochodzenie', p.Pochodzenie],
-      ['Wysokość', p.Wysokosc],
-      ['Tempo wzrostu', p.Tempo_wzrostu],
-      ['Oświetlenie', p.Oswietlenie],
-      ['Dwutlenek węgla (CO2)', p.CO2],
-      ['Temperatura', p.Temp],
-      ['Twardość wody', p.Twardosc],
-      ['Kwasowość (pH)', p.Kwasowosc],
-      ['Nawożenie', p.Nawozy],
-      ['Długość dnia', p.Dlugosc_dnia],
-      ['Podmiany wody', p.Podmiany_wody]
-    ];
-
-    const specsTable = document.getElementById('d-specs');
-    specsTable.innerHTML = '';
-    fields.forEach(([label, val]) => {
-      const displayVal = val ? val : '<span class="badge-empty">Do uzupełnienia</span>';
-      specsTable.innerHTML += `<tr><th>${label}</th><td>${displayVal}</td></tr>`;
-    });
-
-    toggleTextSection('sec-sadzenie', 'd-sadzenie', p.Sadzenie);
-    toggleTextSection('sec-przycinanie', 'd-przycinanie', p.Przycinanie);
-    toggleTextSection('sec-opis', 'd-opis', p.Opis);
-    window.scrollTo(0, 0);
-  }
-
-  function toggleTextSection(secId, textId, content) {
-    const sec = document.getElementById(secId);
-    if (content) {
-      sec.style.display = 'block';
-      document.getElementById(textId).innerText = content;
-    } else {
-      sec.style.display = 'none';
-    }
-  }
-
-  function showList() {
-    history.pushState(null, '', 'rosliny.html');
-    document.getElementById('detail-view').style.display = 'none';
-    document.getElementById('list-view').style.display = 'block';
-    document.getElementById('nav-current').innerText = '';
-  }
-
-  init();
-</script>
-
-</body>
-</html>
+  // Wyciąganie unikalnych tokenów (rozbijanie wartości po "/")
+  function populateSelect(selectId, fieldName, splitSlash = true) {
+    const select = document.getElementById(selectId);
+    const set = new Set();
+    plantsData.forEach(p => {
+      const raw = p[fieldName];
+      if (!raw) return;
+      if (splitSlash) {
+        raw.split('/').forEach(part => {
+          const clean = part.trim();
