@@ -281,6 +281,21 @@ function showDetail(p) {
   document.getElementById('nav-current').innerText = ' / ' + p.Nazwa;
   document.getElementById('d-name').innerText = p.Nazwa;
   document.getElementById('d-pl-name').innerText = p.Nazwa_polska_potoczna || '';
+  
+  // Przycisk wyszukiwania zdjęć online
+  document.getElementById('d-google-img').href = 'https://google.com' + encodeURIComponent(p.Nazwa + ' aquarium plant');
+
+  // Automatyczne ładowanie zdjęcia img/[LP].jpg (ukrywa ramkę jeśli brak pliku)
+  var photoBox = document.getElementById('d-photo-box');
+  var photoImg = document.getElementById('d-photo');
+  if (p.LP) {
+    photoBox.style.display = 'block';
+    photoImg.alt = p.Nazwa;
+    photoImg.onerror = function() { photoBox.style.display = 'none'; };
+    photoImg.src = 'img/' + p.LP + '.jpg?v=' + Date.now();
+  } else {
+    photoBox.style.display = 'none';
+  }
 
   buildTable('d-specs-class', [
     ['Typ wzrostu', p.Typ_wzrostu],
