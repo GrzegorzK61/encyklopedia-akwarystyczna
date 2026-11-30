@@ -31,6 +31,7 @@
     .detail-section { margin-top: 1.75rem; }
     .detail-section h3 { color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; margin-bottom: 0.75rem; }
     .specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1rem; }
+    .error-msg { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 1rem; border-radius: 6px; }
     @media (max-width: 600px) { .specs-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -159,74 +160,126 @@
 <script>
   var plantsData = [];
 
+  // Pełny parser CSV (maszyna stanów) obsługujący wielowierszowe komórki, cudzysłowy oraz średniki
   function parseCSV(text) {
-    var lines = text.trim().split(/\r?\n/);
-    if (lines.length < 2) return [];
-    var headers = lines[0].split(';').map(function(h) { return h.trim(); });
-    var result = [];
-    for (var i = 1; i < lines.length; i++) {
-      if (!lines[i].trim()) continue;
-      var values = lines[i].split(';');
-      var obj = {};
-      for (var j = 0; j < headers.length; j++) {
-        obj[headers[j]] = (values[j] || '').trim();
-      }
-      result.push(obj);
-    }
-    return result;
-  }
+    var cleanText = text.replace(/^\uFEFF/, '');
+    var rows = [];
+    var row = [];
+    var cur = '';
+    var inQuotes = false;
 
-  function populateSelect(selectId, fieldName, splitSlash) {
-    var select = document.getElementById(selectId);
-    var map = {};
-    plantsData.forEach(function(p) {
-      var raw = p[fieldName];
-      if (!raw) return;
-      if (splitSlash) {
-        raw.split('/').forEach(function(part) {
-          var clean = part.trim();
-          if (clean) map[clean] = true;
-        });
+    for (var i = 0; i < cleanText.length; i++) {
+      var ch = cleanText.charAt(i);
+      var next = cleanText.charAt(i + 1);
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cur += ch;
+        }
       } else {
-        map[raw.trim()] = true;
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ';') {
+          row.push(cur.trim());
+          cur = '';
+        } else if (ch === '\r' && next === '\n') {
+          row.push(cur.trim());
+          if (row.some(function(c) { return c !== ''; })) rows.push(row);
+          row = [];
+          cur = '';
+          i++;
+        } else if (ch === '\n' || ch === '\r') {
+          row.push(cur.trim());
+          if (row.some(function(c) { return c !== ''; })) rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
       }
-    });
-    Object.keys(map).sort(function(a, b) { return a.localeCompare(b, 'pl'); }).forEach(function(val) {
-      var opt = document.createElement('option');
-      opt.value = val;
-      opt.textContent = val;
-      select.appendChild(opt);
-    });
-  }
+    }
 
-  function init() {
-    fetch('rosliny.csv?v=' + Date.now())
-      .then(function(response) { return response.text(); })
-      .then(function(csvText) {
-        plantsData = parseCSV(csvText);
-        plantsData.sort(function(a, b) { return a.Nazwa.localeCompare(b.Nazwa, 'pl'); });
+    if (cur.length > 0 || row.length > 0) {
+      row.push(cur.trim());
+      if (row.some(function(c) { return c !== ''; })) rows.push(row);
+    }
 
-        populateSelect('f-plan', 'Plan_akwarium', true);
-        populateSelect('f-typ', 'Typ_wzrostu', true);
-        populateSelect('f-strefa', 'Mikrosiedlisko_strefa', true);
+    if (rows.length < 2) return [];
+
+    var headers = rows.shift();
+    return rows.map(function(r) {
+      var obj = {};
+      headers.forEach(function(h, idx) {
+        obj[h] = (r.at(idx) || '').trim();
+      });
+      return obj;
+});
+}
+function populateSelect(selectId, fieldName, splitSlash) {
+var select = document.getElementById(selectId);
+var map = {};
+plantsData.forEach(function(p) {
+var raw = p[fieldName];
+if (!raw) return;
+if (splitSlash) {
+raw.split('/').forEach(function(part) {
+var clean = part.trim();
+if (clean) map[clean] = true;
+});
+} else {
+map[raw.trim()] = true;
+}
+});
+Object.keys(map).sort(function(a, b) { return a.localeCompare(b, 'pl'); }).forEach(function(val) {
+var opt = document.createElement('option');
+opt.value = val;
+opt.textContent = val;
+select.appendChild(opt);
+});
+}
+function init() {
+var loadingEl = document.getElementById('loading');
+fetch('rosliny.csv?v=' + Date.now())
+.then(function(response) {
+if (!response.ok) {
+throw new Error('Błąd HTTP ' + response.status + ' (' + response.statusText + ') podczas pobierania rosliny.csv');
+}
+return response.text();
+})
+.then(function(csvText) {
+plantsData = parseCSV(csvText);
+if (!plantsData.length) {
+throw new Error('Plik rosliny.csv został pobrany, ale nie zawiera poprawnych wierszy danych.');
+}
+plantsData.sort(function(a, b) { return (a.Nazwa || '').localeCompare(b.Nazwa || '', 'pl'); });
+populateSelect('f-plan', 'Plan_akwarium', true);
+populateSelect('f-typ', 'Typ_wzrostu', true);
+populateSelect('f-strefa', 'Mikrosiedlisko_strefa', true);
 populateSelect('f-region', 'Region_geograficzny', true);
 populateSelect('f-trudnosc', 'Trudnosc_hodowli', true);
 populateSelect('f-swiatlo', 'Oswietlenie_poziom', true);
 populateSelect('f-co2', 'CO2_wymagania', false);
 populateSelect('f-tempo', 'Tempo_wzrostu', true);
-document.getElementById('loading').style.display = 'none';
+loadingEl.style.display = 'none';
 applyFilters();
 var params = new URLSearchParams(window.location.search);
 var target = params.get('gatunek');
 if (target) {
 var found = plantsData.find(function(p) {
-return p.Nazwa.toLowerCase().indexOf(target.toLowerCase()) !== -1;
+return (p.Nazwa || '').toLowerCase().indexOf(target.toLowerCase()) !== -1;
 });
 if (found) showDetail(found);
 }
 })
 .catch(function(err) {
-document.getElementById('loading').innerText = 'Błąd wczytywania pliku rosliny.csv.';
+loadingEl.className = 'error-msg';
+loadingEl.innerText = 'Nie udało się załadować bazy roślin: ' + err.message;
+document.getElementById('results-count').innerText = 'Błąd ładowania danych';
 });
 }
 function matchToken(fieldValue, selectedToken) {
@@ -250,7 +303,7 @@ var uPh = parseFloat(document.getElementById('f-ph').value);
 var uGh = parseFloat(document.getElementById('f-gh').value);
 var filtered = plantsData.filter(function(p) {
 if (q) {
-var inLat = p.Nazwa.toLowerCase().indexOf(q) !== -1;
+var inLat = (p.Nazwa || '').toLowerCase().indexOf(q) !== -1;
 var inPl = (p.Nazwa_polska_potoczna || '').toLowerCase().indexOf(q) !== -1;
 if (!inLat && !inPl) return false;
 }
@@ -283,9 +336,9 @@ renderList(filtered);
 function resetFilters() {
 document.getElementById('search').value = '';
 var selects = ['f-plan', 'f-typ', 'f-strefa', 'f-region', 'f-trudnosc', 'f-swiatlo', 'f-co2', 'f-tempo'];
-for (var i = 0; i < selects.length; i++) document.getElementById(selects[i]).value = '';
+for (var i = 0; i < selects.length; i++) document.getElementById(selects.at(i)).value = '';
 var inputs = ['f-litraz', 'f-temp', 'f-ph', 'f-gh'];
-for (var j = 0; j < inputs.length; j++) document.getElementById(inputs[j]).value = '';
+for (var j = 0; j < inputs.length; j++) document.getElementById(inputs.at(j)).value = '';
 applyFilters();
 }
 function renderList(items) {
@@ -356,12 +409,14 @@ function buildTable(targetId, rows) {
 var tbl = document.getElementById(targetId);
 tbl.innerHTML = '';
 rows.forEach(function(pair) {
+var label = pair.at(0);
+var val = pair.at(1);
 var tr = document.createElement('tr');
 var th = document.createElement('th');
-th.textContent = pair[0];
+th.textContent = label;
 var td = document.createElement('td');
-if (pair[1]) {
-td.textContent = pair[1];
+if (val) {
+td.textContent = val;
 } else {
 td.innerHTML = 'Brak danych';
 }
@@ -426,7 +481,7 @@ var params = new URLSearchParams(window.location.search);
 var target = params.get('gatunek');
 if (target) {
 var found = plantsData.find(function(p) {
-return p.Nazwa.toLowerCase().indexOf(target.toLowerCase()) !== -1;
+return (p.Nazwa || '').toLowerCase().indexOf(target.toLowerCase()) !== -1;
 });
 if (found) showDetail(found);
 } else {
