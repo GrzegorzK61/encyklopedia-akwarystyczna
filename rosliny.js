@@ -1,5 +1,9 @@
 var plantsData = [];
 
+// !Tutaj wklejamy wygenerowany z Arkuszy Google link CSV (kończący się na output=csv)
+// !Pamiętaj link musi być otoczony '
+var googleCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSxHLK1cT6OOySnsiGHQtouFECSQb605xcieoBMENUqZozRVVIE3UugpmxGPf2UnJM1Jyr4-pyiEga0/pub?gid=38923626&single=true&output=csv';
+
 function parseCSV(text) {
   var cleanText = text.replace(/^\uFEFF/, '');
   var rows = [];
@@ -23,7 +27,7 @@ function parseCSV(text) {
     } else {
       if (ch === '"') {
         inQuotes = true;
-      } else if (ch === ';') {
+      } else if (ch === ',') {
         row.push(cur.trim());
         cur = '';
       } else if (ch === '\r' && next === '\n') {
@@ -84,14 +88,15 @@ function populateSelect(selectId, fieldName, splitSlash) {
 
 function init() {
   var loadingEl = document.getElementById('loading');
-  fetch('rosliny.csv?v=' + Date.now())
+  var separator = googleCsvUrl.indexOf('?') !== -1 ? '&' : '?';
+  fetch(googleCsvUrl + separator + 'v=' + Date.now())
     .then(function(response) {
       if (!response.ok) throw new Error('Błąd HTTP ' + response.status);
       return response.text();
     })
     .then(function(csvText) {
       plantsData = parseCSV(csvText);
-      if (!plantsData.length) throw new Error('Brak poprawnych danych w rosliny.csv');
+      if (!plantsData.length) throw new Error('Brak poprawnych danych w arkuszu Google CSV');
       plantsData.sort(function(a, b) { return (a.Nazwa || '').localeCompare(b.Nazwa || '', 'pl'); });
 
       populateSelect('f-plan', 'Plan_akwarium', true);
@@ -283,22 +288,9 @@ function showDetail(p) {
   document.getElementById('d-pl-name').innerText = p.Nazwa_polska_potoczna || '';
   
   // Przycisk wyszukiwania zdjęć online
-  // document.getElementById('d-google-img').href = 'https://google.com' + encodeURIComponent(p.Nazwa + ' aquarium plant');
-  // Przycisk wyszukiwania zdjęć online
-  // var googleUrl = new URL('https://google.com');
-  // var googleUrl = new URL('https://google.com' + '/search');
-  // googleUrl.searchParams.set('tbm', 'isch');
-  // googleUrl.searchParams.set('q', p.Nazwa + ' aquarium plant');
-  // document.getElementById('d-google-img').href = googleUrl.toString();
-  // var baseUrl = 'https://' + '://google.com' + '/search';
-  // var query = encodeURIComponent(p.Nazwa + ' aquarium plant');
-  // document.getElementById('d-google-img').href = baseUrl + '?udm=2&q=' + query;
-  // Przycisk wyszukiwania zdjęć online
   var googleUrl = new URL('https://www.google.com/search');
-
   googleUrl.searchParams.set('udm', '2');
   googleUrl.searchParams.set('q', p.Nazwa + ' aquarium plant');
-
   document.getElementById('d-google-img').href = googleUrl.toString();
 
   // Automatyczne ładowanie zdjęcia img/[LP].jpg (ukrywa ramkę jeśli brak pliku)
@@ -320,52 +312,56 @@ function showDetail(p) {
     ['Region geograficzny', p.Region_geograficzny],
     ['Pochodzenie szczegółowe', p.Pochodzenie_szczegolowe],
     ['Trudność hodowli', p.Trudnosc_hodowli],
-['Minimalny litraż zbiornika', p.Min_litraz_L ? p.Min_litraz_L + ' L' : ''],
-['Docelowa wysokość', formatRange(p.Wysokosc_min_cm, p.Wysokosc_max_cm, 'cm')],
-['Tempo wzrostu', p.Tempo_wzrostu]
-]);
-buildTable('d-specs-env', [
-['Poziom oświetlenia', p.Oswietlenie_poziom],
-['Oświetlenie (szczegóły)', p.Oswietlenie_opis],
-['Wymagania CO2', p.CO2_wymagania],
-['Temperatura wody', formatRange(p.Temp_min_C, p.Temp_max_C, '°C')],
-['Odczyn wody (pH)', formatRange(p.pH_min, p.pH_max, '')],
-['Twardość ogólna (GH)', formatRange(p.GH_min_dGH, p.GH_max_dGH, 'dGH')],
-['Twardość (opis)', p.Twardosc_opis],
-['Nawożenie', p.Nawozy],
-['Długość dnia świetlnego', p.Dlugosc_dnia_h],
-['Podmiany wody', p.Podmiany_wody]
-]);
-toggleTextSection('sec-opis', 'd-opis', p.Opis);
-toggleTextSection('sec-sadzenie', 'd-sadzenie', p.Sadzenie);
-toggleTextSection('sec-przycinanie', 'd-przycinanie', p.Przycinanie);
-window.scrollTo(0, 0);
+    ['Minimalny litraż zbiornika', p.Min_litraz_L ? p.Min_litraz_L + ' L' : ''],
+    ['Docelowa wysokość', formatRange(p.Wysokosc_min_cm, p.Wysokosc_max_cm, 'cm')],
+    ['Tempo wzrostu', p.Tempo_wzrostu]
+  ]);
+  buildTable('d-specs-env', [
+    ['Poziom oświetlenia', p.Oswietlenie_poziom],
+    ['Oświetlenie (szczegóły)', p.Oswietlenie_opis],
+    ['Wymagania CO2', p.CO2_wymagania],
+    ['Temperatura wody', formatRange(p.Temp_min_C, p.Temp_max_C, '°C')],
+    ['Odczyn wody (pH)', formatRange(p.pH_min, p.pH_max, '')],
+    ['Twardość ogólna (GH)', formatRange(p.GH_min_dGH, p.GH_max_dGH, 'dGH')],
+    ['Twardość (opis)', p.Twardosc_opis],
+    ['Nawożenie', p.Nawozy],
+    ['Długość dnia świetlnego', p.Dlugosc_dnia_h],
+    ['Podmiany wody', p.Podmiany_wody]
+  ]);
+  toggleTextSection('sec-opis', 'd-opis', p.Opis);
+  toggleTextSection('sec-sadzenie', 'd-sadzenie', p.Sadzenie);
+  toggleTextSection('sec-przycinanie', 'd-przycinanie', p.Przycinanie);
+  window.scrollTo(0, 0);
 }
+
 function toggleTextSection(secId, textId, content) {
-var sec = document.getElementById(secId);
-if (content) {
-sec.style.display = 'block';
-document.getElementById(textId).innerText = content;
-} else {
-sec.style.display = 'none';
+  var sec = document.getElementById(secId);
+  if (content) {
+    sec.style.display = 'block';
+    document.getElementById(textId).innerText = content;
+  } else {
+    sec.style.display = 'none';
+  }
 }
-}
+
 function showList() {
-history.pushState(null, '', 'rosliny.html');
-document.getElementById('detail-view').style.display = 'none';
-document.getElementById('list-view').style.display = 'block';
-document.getElementById('nav-current').innerText = '';
+  history.pushState(null, '', 'rosliny.html');
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('list-view').style.display = 'block';
+  document.getElementById('nav-current').innerText = '';
 }
+
 window.addEventListener('popstate', function() {
-var params = new URLSearchParams(window.location.search);
-var target = params.get('gatunek');
-if (target) {
-var found = plantsData.find(function(p) {
-return (p.Nazwa || '').toLowerCase().indexOf(target.toLowerCase()) !== -1;
+  var params = new URLSearchParams(window.location.search);
+  var target = params.get('gatunek');
+  if (target) {
+    var found = plantsData.find(function(p) {
+      return (p.Nazwa || '').toLowerCase().indexOf(target.toLowerCase()) !== -1;
+    });
+    if (found) showDetail(found);
+  } else {
+    showList();
+  }
 });
-if (found) showDetail(found);
-} else {
-showList();
-}
-});
+
 init();
