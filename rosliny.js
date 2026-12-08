@@ -2,7 +2,7 @@ var plantsData = [];
 
 // !Tutaj wklejamy wygenerowany z Arkuszy Google link CSV (kończący się na output=csv)
 // !Pamiętaj link musi być otoczony '
-var googleCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSxHLK1cT6OOySnsiGHQtouFECSQb605xcieoBMENUqZozRVVIE3UugpmxGPf2UnJM1Jyr4-pyiEga0/pub?gid=38923626&single=true&output=csv';
+var googleCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSxHLK1cT6OOySnsiGHQtouFECSQb605xcieoBMENUqZozRVVIE3UugpmxGPf2UnJM1Jyr4-pyiEga0/pub?gid=0&single=true&output=csv';
 
 function parseCSV(text) {
   var cleanText = text.replace(/^\uFEFF/, '');
