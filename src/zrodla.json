@@ -1,0 +1,50 @@
+[
+  {
+    "ID": "FLOWGROW",
+    "Nazwa": "Flowgrow Aquatic Plant Database",
+    "URL": "https://flowgrow.de",
+    "Kategoria": "Rośliny",
+    "Jezyk": "EN/DE",
+    "Status_Weryfikacji": "Zatwierdzone"
+  },
+  {
+    "ID": "TROPICA",
+    "Nazwa": "Tropica Aquarium Plants",
+    "URL": "https://tropica.com",
+    "Kategoria": "Rośliny",
+    "Jezyk": "EN",
+    "Status_Weryfikacji": "Zatwierdzone"
+  },
+  {
+    "ID": "DENNERLE",
+    "Nazwa": "Dennerle Plant Database",
+    "URL": "https://dennerle.com",
+    "Kategoria": "Rośliny",
+    "Jezyk": "EN/DE",
+    "Status_Weryfikacji": "Zatwierdzone"
+  },
+  {
+    "ID": "AQUAFISH",
+    "Nazwa": "Aqua-Fish.net Database",
+    "URL": "https://aqua-fish.net",
+    "Kategoria": "Rośliny / Ryby",
+    "Jezyk": "EN",
+    "Status_Weryfikacji": "Zatwierdzone"
+  },
+  {
+    "ID": "FISHBASE",
+    "Nazwa": "FishBase (Global Information System on Fishes)",
+    "URL": "https://fishbase.se",
+    "Kategoria": "Ryby i bezkręgowce",
+    "Jezyk": "EN",
+    "Status_Weryfikacji": "Zatwierdzone"
+  },
+  {
+    "ID": "SERIOUSLYFISH",
+    "Nazwa": "Seriously Fish Knowledge Base",
+    "URL": "https://seriouslyfish.com",
+    "Kategoria": "Ryby i bezkręgowce",
+    "Jezyk": "EN",
+    "Status_Weryfikacji": "Zatwierdzone"
+  }
+]
