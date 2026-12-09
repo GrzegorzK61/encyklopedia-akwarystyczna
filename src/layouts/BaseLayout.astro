@@ -1,5 +1,6 @@
 ---
 import { useTranslations, withBase, type Lang } from '../i18n/utils';
+import '../styles/global.css';
 
 interface Props {
   title: string;
@@ -20,7 +21,7 @@ const targetSwitchUrl = switchLangUrl || withBase(`/${otherLang}/`);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title} | {t('site.title')}</title>
   </head>
-  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors">
     <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
         <a href={withBase(`/${lang}/`)} class="flex items-center gap-2 font-bold text-lg tracking-tight hover:text-emerald-200 transition">
@@ -46,6 +47,15 @@ const targetSwitchUrl = switchLangUrl || withBase(`/${otherLang}/`);
             <span>⚖️ {t('nav.compare')}</span>
             <span id="compare-badge" class="bg-slate-900 text-white px-1.5 py-0.5 rounded-full text-[11px]">0</span>
           </a>
+
+          <button
+            type="button"
+            id="theme-toggle"
+            class="border border-emerald-400/50 hover:bg-emerald-800 px-2.5 py-1 rounded text-xs font-bold transition"
+            title="Zmień motyw (Jasny / Ciemny)"
+          >
+            🌓
+          </button>
 
           <a
             href={targetSwitchUrl}
@@ -79,6 +89,15 @@ const targetSwitchUrl = switchLangUrl || withBase(`/${otherLang}/`);
       updateCompareBadge();
       window.addEventListener('storage', updateCompareBadge);
       window.addEventListener('ea-compare-updated', updateCompareBadge);
+
+      const htmlEl = document.documentElement;
+      if (localStorage.getItem('ea_theme') === 'dark') {
+        htmlEl.classList.add('dark');
+      }
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const isDark = htmlEl.classList.toggle('dark');
+        localStorage.setItem('ea_theme', isDark ? 'dark' : 'light');
+      });
     </script>
   </body>
 </html>
