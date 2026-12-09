@@ -3,18 +3,115 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { useTranslations, withBase } from '../../../i18n/utils';
 
 const t = useTranslations('en');
----
-<BaseLayout title={t('nav.tanks')} lang="en" switchLangUrl={withBase('/pl/moje-akwaria/')}>
-  <h1 class="text-3xl font-extrabold text-slate-900 mb-3">{t('nav.tanks')}</h1>
-  <p class="text-slate-600 mb-8">Documentation of personal aquariums, equipment setup, livestock, and maintenance logs.</p>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xl font-bold text-slate-900">250L Planted Tank</h2>
-        <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Active</span>
-      </div>
-      <p class="text-sm text-slate-600 mb-4">Placeholder for migrating full technical specs of the 250L tank from v1.0.</p>
-    </div>
+const plantGroups = [
+  {
+    title: 'Foreground',
+    plants: [
+      { name: "Micranthemum 'Monte Carlo'", slug: 'micranthemum-monte-carlo' },
+      { name: 'Lilaeopsis brasiliensis', slug: 'lilaeopsis-brasiliensis' },
+      { name: "Helanthium tenellum 'Green'", slug: 'helanthium-tenellum-green' },
+      { name: 'Eleocharis parvula', slug: 'eleocharis-parvula' },
+    ],
+  },
+  {
+    title: 'Foreground / Midground – shaded under driftwood',
+    plants: [{ name: 'Cryptocoryne parva', slug: 'cryptocoryne-parva' }],
+  },
+  {
+    title: 'Midground',
+    plants: [
+      { name: 'Staurogyne repens', slug: 'staurogyne-repens' },
+      { name: "Alternanthera reineckii 'Mini'", slug: 'alternanthera-reineckii-mini' },
+      { name: "Echinodorus 'Vesuvius'", slug: 'echinodorus-vesuvius' },
+      { name: 'Echinodorus quadricostatus', slug: 'echinodorus-quadricostatus' },
+      { name: 'Blyxa japonica', slug: 'blyxa-japonica' },
+      { name: 'Hydrocotyle tripartita', slug: 'hydrocotyle-tripartita' },
+    ],
+  },
+  {
+    title: 'Epiphytes',
+    plants: [
+      { name: "Microsorum pteropus 'Trident'", slug: 'microsorum-pteropus-trident' },
+      { name: "Microsorum pteropus 'Narrow'", slug: 'microsorum-pteropus-narrow' },
+      { name: "Bucephalandra 'Wavy Green'", slug: 'bucephalandra-wavy-green' },
+      { name: "Bucephalandra 'Kedagang'", slug: 'bucephalandra-kedagang' },
+      { name: "Bucephalandra 'Brownie'", slug: 'bucephalandra-brownie' },
+      { name: "Anubias barteri var. nana 'Pangolino'", slug: 'anubias-barteri-var-nana-pangolino' },
+      { name: "Anubias barteri var. nana 'Petite'", slug: 'anubias-barteri-var-nana-petite' },
+    ],
+  },
+  {
+    title: 'Mosses',
+    plants: [
+      { name: "Taxiphyllum 'Spiky'", slug: 'taxiphyllum-spiky' },
+      { name: "Vesicularia 'Christmas'", slug: 'vesicularia-christmas' },
+    ],
+  },
+  {
+    title: 'Background',
+    plants: [
+      { name: "Rotala rotundifolia 'Orange Juice'", slug: 'rotala-rotundifolia-orange-juice' },
+      { name: "Rotala rotundifolia 'H'ra'", slug: 'rotala-rotundifolia-h-ra' },
+      { name: "Ludwigia palustris 'Super Red'", slug: 'ludwigia-palustris-super-red' },
+      { name: 'Vallisneria nana', slug: 'vallisneria-nana' },
+      { name: "Vallisneria spiralis 'Tiger'", slug: 'vallisneria-spiralis-tiger' },
+      { name: 'Echinodorus bleheri', slug: 'echinodorus-bleheri' },
+      { name: "Echinodorus 'Ozelot Red'", slug: 'echinodorus-ozelot-red' },
+    ],
+  },
+];
+---
+
+<BaseLayout title={t('nav.tanks')} lang="en" switchLangUrl={withBase('/pl/moje-akwaria/')}>
+  <div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">{t('nav.tanks')}</h1>
+    <p class="text-slate-600 dark:text-slate-400">Documentation of personal aquariums, technical specifications, and species list.</p>
   </div>
+
+  <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="p-6 sm:p-8 bg-gradient-to-r from-emerald-900 to-teal-800 text-white">
+      <span class="text-xs uppercase tracking-wider font-semibold text-emerald-200">South American Style Planted Aquarium</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">250L Aquarium – South America</h2>
+      <p class="text-sm text-emerald-100/90 mt-2 max-w-3xl">
+        Maintained as a <strong>South American style planted aquarium</strong> (a region-inspired aquascape incorporating select species from other geographical zones).
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+      <div class="p-6 sm:p-8">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">⚙️ Technical Specifications</h3>
+        <dl class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+          <div class="py-3"><dt class="text-xs font-semibold uppercase text-slate-400">Tank</dt><dd class="font-medium mt-0.5">Rimless 250-liter aquarium (100 × 50 × 50 cm), 10 mm OptiWhite glass</dd></div>
+          <div class="py-3"><dt class="text-xs font-semibold uppercase text-slate-400">Background</dt><dd class="font-medium mt-0.5">Black</dd></div>
+          <div class="py-3"><dt class="text-xs font-semibold uppercase text-slate-400">Substrate</dt><dd class="font-medium mt-0.5">Varied / Multi-zone</dd></div>
+          <div class="py-3"><dt class="text-xs font-semibold uppercase text-slate-400">Lighting</dt><dd class="font-medium mt-0.5">2 × Skylight Hyperbar Fresh FM.45</dd></div>
+          <div class="py-3"><dt class="text-xs font-semibold uppercase text-slate-400">Livestock</dt><dd class="mt-1"><span class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-500 px-2.5 py-1 rounded">To be updated</span></dd></div>
+        </dl>
+      </div>
+
+      <div class="p-6 sm:p-8 lg:col-span-2">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">🌱 Plants in Tank (27 species)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {plantGroups.map((group) => (
+            <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-200/70 dark:border-slate-800">
+              <h4 class="font-bold text-sm text-emerald-900 dark:text-emerald-400 mb-2">{group.title}</h4>
+              <ul class="space-y-1.5 text-sm">
+                {group.plants.map((plant) => (
+                  <li>
+                    <a
+                      href={withBase(`/en/rosliny/${plant.slug}/`)}
+                      class="italic text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline"
+                    >
+                      {plant.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </article>
 </BaseLayout>
