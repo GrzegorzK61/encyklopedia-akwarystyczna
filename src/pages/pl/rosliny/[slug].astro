@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PlantDetail from '../../../components/PlantDetail.astro';
+import roslinyData from '../../../data/rosliny.json';
+import { withBase } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return roslinyData.map((plant) => ({
+    params: { slug: plant.Slug },
+    props: { plant },
+  }));
+}
+
+const { plant } = Astro.props;
+---
+<BaseLayout
+  title={plant.Nazwa_Lacinska}
+  lang="pl"
+  switchLangUrl={withBase(`/en/rosliny/${plant.Slug}/`)}
+>
+  <PlantDetail plant={plant} lang="pl" />
+</BaseLayout>

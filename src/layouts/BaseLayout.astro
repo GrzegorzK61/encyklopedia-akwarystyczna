@@ -1,0 +1,84 @@
+---
+import { useTranslations, withBase, type Lang } from '../i18n/utils';
+
+interface Props {
+  title: string;
+  lang: Lang;
+  switchLangUrl?: string;
+}
+
+const { title, lang, switchLangUrl } = Astro.props;
+const t = useTranslations(lang);
+const otherLang: Lang = lang === 'pl' ? 'en' : 'pl';
+const targetSwitchUrl = switchLangUrl || withBase(`/${otherLang}/`);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | {t('site.title')}</title>
+  </head>
+  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
+    <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+        <a href={withBase(`/${lang}/`)} class="flex items-center gap-2 font-bold text-lg tracking-tight hover:text-emerald-200 transition">
+          <span>🌿</span>
+          <span>{t('site.title')}</span>
+        </a>
+
+        <nav class="flex flex-wrap items-center gap-4 text-sm font-medium">
+          <a href={withBase(`/${lang}/rosliny/`)} class="hover:text-emerald-200 transition">{t('nav.plants')}</a>
+          <span class="text-emerald-400/70 cursor-not-allowed" title={t('status.wip')}>{t('nav.fish')}</span>
+          <span class="text-emerald-400/70 cursor-not-allowed" title={t('status.wip')}>{t('nav.algae')}</span>
+          <span class="text-emerald-400/70 cursor-not-allowed" title={t('status.wip')}>{t('nav.chemistry')}</span>
+          <span class="text-emerald-400/70 cursor-not-allowed" title={t('status.wip')}>{t('nav.equipment')}</span>
+          <a href={withBase(`/${lang}/moje-akwaria/`)} class="hover:text-emerald-200 transition">{t('nav.tanks')}</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a
+            href={withBase(`/${lang}/porownaj/`)}
+            id="nav-compare-btn"
+            class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-3 py-1.5 rounded-md text-xs transition flex items-center gap-1.5"
+          >
+            <span>⚖️ {t('nav.compare')}</span>
+            <span id="compare-badge" class="bg-slate-900 text-white px-1.5 py-0.5 rounded-full text-[11px]">0</span>
+          </a>
+
+          <a
+            href={targetSwitchUrl}
+            class="border border-emerald-400/50 hover:bg-emerald-800 px-2.5 py-1 rounded text-xs font-bold uppercase transition"
+          >
+            {otherLang}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+      <slot />
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+        <p>{t('site.title')} • v2.0 (SSG Astro)</p>
+        <p>{t('site.subtitle')}</p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      function updateCompareBadge() {
+        try {
+          const list = JSON.parse(localStorage.getItem('ea_compare_plants') || '[]');
+          const badge = document.getElementById('compare-badge');
+          if (badge) badge.textContent = String(list.length);
+        } catch (e) {}
+      }
+      updateCompareBadge();
+      window.addEventListener('storage', updateCompareBadge);
+      window.addEventListener('ea-compare-updated', updateCompareBadge);
+    </script>
+  </body>
+</html>

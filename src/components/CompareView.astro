@@ -1,0 +1,88 @@
+---
+import { withBase, type Lang } from '../i18n/utils';
+import roslinyData from '../data/rosliny.json';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Przekazujemy tylko lekkie dane potrzebne do tabeli porównawczej
+const lightPlants = roslinyData.map((p) => ({
+  Slug: p.Slug,
+  Nazwa_Lacinska: p.Nazwa_Lacinska,
+  Nazwa_PL: p.Nazwa_PL,
+  Nazwa_EN: p.Nazwa_EN,
+  Plan_Akwarium: p.Plan_Akwarium,
+  Typ_Wzrostu: p.Typ_Wzrostu,
+  Trudnosc: p.Trudnosc,
+  Min_Litraz_L: p.Min_Litraz_L,
+  Wysokosc_Min_Cm: p.Wysokosc_Min_Cm,
+  Wysokosc_Max_Cm: p.Wysokosc_Max_Cm,
+  Oswietlenie_Poziom: p.Oswietlenie_Poziom,
+  CO2_Wymagania: p.CO2_Wymagania,
+  Temp_Min_C: p.Temp_Min_C,
+  Temp_Max_C: p.Temp_Max_C,
+  pH_Min: p.pH_Min,
+  pH_Max: p.pH_Max,
+  GH_Min_dGH: p.GH_Min_dGH,
+  GH_Max_dGH: p.GH_Max_dGH,
+  Tempo_Wzrostu: p.Tempo_Wzrostu,
+}));
+---
+
+<div
+  id="compare-root"
+  data-plants={JSON.stringify(lightPlants)}
+  data-lang={lang}
+  data-base-url={baseUrl}
+>
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-3xl font-extrabold text-slate-900">
+        {lang === 'pl' ? 'Porównywarka gatunków' : 'Species Comparison'}
+      </h1>
+      <p class="text-sm text-slate-600 mt-1">
+        {lang === 'pl'
+          ? 'Zestawienie wymagań i automatyczna analiza wspólnych parametrów wody (maks. 4 gatunki).'
+          : 'Side-by-side requirements and automatic water parameter compatibility check (max. 4 species).'}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      id="btn-clear-compare"
+      class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg transition"
+    >
+      {lang === 'pl' ? 'Wyczyść listę' : 'Clear list'}
+    </button>
+  </div>
+
+  <div id="compare-empty" class="bg-white border border-slate-200 rounded-xl p-10 text-center">
+    <p class="text-slate-600 mb-4">
+      {lang === 'pl'
+        ? 'Nie wybrano jeszcze żadnych roślin do porównania.'
+        : 'No plants selected for comparison yet.'}
+    </p>
+    <a
+      href={withBase(`/${lang}/rosliny/`)}
+      class="inline-block bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition"
+    >
+      {lang === 'pl' ? 'Przejdź do bazy roślin' : 'Go to plants database'}
+    </a>
+  </div>
+
+  <div id="compare-content" style="display: none;">
+    <div id="compare-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
+      <table id="compare-table" class="w-full border-collapse"></table>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initComparePlants } from '../scripts/comparePlants.js';
+  initComparePlants();
+</script>

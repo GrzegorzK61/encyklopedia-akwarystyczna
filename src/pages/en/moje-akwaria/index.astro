@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { useTranslations, withBase } from '../../../i18n/utils';
+
+const t = useTranslations('en');
+---
+<BaseLayout title={t('nav.tanks')} lang="en" switchLangUrl={withBase('/pl/moje-akwaria/')}>
+  <h1 class="text-3xl font-extrabold text-slate-900 mb-3">{t('nav.tanks')}</h1>
+  <p class="text-slate-600 mb-8">Documentation of personal aquariums, equipment setup, livestock, and maintenance logs.</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xl font-bold text-slate-900">250L Planted Tank</h2>
+        <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Active</span>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Placeholder for migrating full technical specs of the 250L tank from v1.0.</p>
+    </div>
+  </div>
+</BaseLayout>

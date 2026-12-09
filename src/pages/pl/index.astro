@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations, withBase } from '../../i18n/utils';
+import roslinyData from '../../data/rosliny.json';
+
+const lang = 'pl';
+const t = useTranslations(lang);
+
+const sections = [
+  {
+    icon: '🌱',
+    title: t('nav.plants'),
+    desc: `Baza gatunków (${roslinyData.length} pozycji), wymagania świetlne, parametry wody i przycinanie.`,
+    href: withBase('/pl/rosliny/'),
+    active: true,
+  },
+  {
+    icon: '🐠',
+    title: t('nav.fish'),
+    desc: 'Opisy gatunków, biotopy, zachowania, wymagania wodne oraz dobór obsady.',
+    href: '#',
+    active: false,
+  },
+  {
+    icon: '🦠',
+    title: t('nav.algae'),
+    desc: 'Rozpoznawanie przyczyn, profilaktyka oraz sprawdzone metody zwalczania.',
+    href: '#',
+    active: false,
+  },
+  {
+    icon: '🧪',
+    title: t('nav.chemistry'),
+    desc: 'pH, GH, KH, cykl azotowy, nawożenie makro/mikro i uzdatnianie wody.',
+    href: '#',
+    active: false,
+  },
+  {
+    icon: '⚙️',
+    title: t('nav.equipment'),
+    desc: 'Szkło, oświetlenie, filtracja biologiczna i mechaniczna, technika CO2.',
+    href: '#',
+    active: false,
+  },
+  {
+    icon: '📓',
+    title: t('nav.tanks'),
+    desc: 'Dokumentacja własnych zbiorników, konfiguracja sprzętu i dziennik zmian.',
+    href: withBase('/pl/moje-akwaria/'),
+    active: true,
+  },
+];
+---
+
+<BaseLayout title={t('nav.home')} lang={lang} switchLangUrl={withBase('/en/')}>
+  <section class="text-center max-w-3xl mx-auto mb-12">
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+      {t('site.title')}
+    </h1>
+    <p class="text-slate-600 text-lg">
+      {t('site.subtitle')}
+    </p>
+  </section>
+
+  <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {sections.map((sec) => (
+      <a
+        href={sec.href}
+        class:list={[
+          'block p-6 rounded-xl border transition shadow-sm',
+          sec.active
+            ? 'bg-white border-slate-200 hover:border-emerald-500 hover:shadow-md cursor-pointer'
+            : 'bg-slate-100/70 border-slate-200/70 opacity-75 cursor-not-allowed',
+        ]}
+      >
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-3xl">{sec.icon}</span>
+          {!sec.active && (
+            <span class="text-xs font-medium bg-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full">
+              {t('status.wip')}
+            </span>
+          )}
+        </div>
+        <h2 class="text-xl font-bold text-slate-900 mb-2">{sec.title}</h2>
+        <p class="text-sm text-slate-600 leading-relaxed">{sec.desc}</p>
+      </a>
+    ))}
+  </section>
+</BaseLayout>

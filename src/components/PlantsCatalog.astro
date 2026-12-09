@@ -1,0 +1,183 @@
+---
+import { useTranslations, withBase, type Lang } from '../i18n/utils';
+import roslinyData from '../data/rosliny.json';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const plants = [...roslinyData].sort((a, b) =>
+  (a.Nazwa_Lacinska || '').localeCompare(b.Nazwa_Lacinska || '', 'pl')
+);
+
+const uniqueValues = (field: keyof (typeof plants)[0], splitSlash = false) => {
+  const set = new Set<string>();
+  plants.forEach((p) => {
+    const raw = String(p[field] || '').trim();
+    if (!raw) return;
+    if (splitSlash) {
+      raw.split('/').forEach((part) => {
+        const clean = part.trim();
+        if (clean) set.add(clean);
+      });
+    } else {
+      set.add(raw);
+    }
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'pl'));
+};
+
+const plans = uniqueValues('Plan_Akwarium', true);
+const types = uniqueValues('Typ_Wzrostu', true);
+const difficulties = uniqueValues('Trudnosc', true);
+const lights = uniqueValues('Oswietlenie_Poziom', true);
+const co2Options = uniqueValues('CO2_Wymagania', false);
+---
+
+<div
+  id="plants-catalog-root"
+  data-total-count={plants.length}
+  data-label-shown={t('plants.shown')}
+  data-label-of={t('plants.of')}
+  data-label-species={t('plants.species')}
+>
+  <div class="mb-6">
+    <h1 class="text-3xl font-extrabold text-slate-900 mb-2">{t('plants.title')}</h1>
+    <p id="results-count" class="text-sm font-medium text-emerald-800">
+      {t('plants.shown')}: {plants.length} {t('plants.of')} {plants.length} {t('plants.species')}
+    </p>
+  </div>
+
+  <section class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-8 space-y-4">
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input
+        type="text"
+        id="filter-search"
+        placeholder={t('plants.search')}
+        class="flex-1 border border-slate-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-600"
+      />
+      <button
+        type="button"
+        id="btn-reset-filters"
+        class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-lg text-sm transition"
+      >
+        {t('plants.reset')}
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <select id="f-plan" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <option value="">{t('plants.filter.plan')}</option>
+        {plans.map((v) => <option value={v}>{v}</option>)}
+      </select>
+
+      <select id="f-typ" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <option value="">{t('plants.filter.type')}</option>
+        {types.map((v) => <option value={v}>{v}</option>)}
+      </select>
+
+      <select id="f-trudnosc" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <option value="">{t('plants.filter.difficulty')}</option>
+        {difficulties.map((v) => <option value={v}>{v}</option>)}
+      </select>
+
+      <select id="f-swiatlo" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <option value="">{t('plants.filter.light')}</option>
+        {lights.map((v) => <option value={v}>{v}</option>)}
+      </select>
+
+      <select id="f-co2" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <option value="">{t('plants.filter.co2')}</option>
+        {co2Options.map((v) => <option value={v}>{v}</option>)}
+      </select>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+      <input type="number" id="f-litraz" placeholder={t('plants.filter.volume')} class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      <input type="number" step="0.5" id="f-temp" placeholder={t('plants.filter.temp')} class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      <input type="number" step="0.1" id="f-ph" placeholder={t('plants.filter.ph')} class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      <input type="number" step="1" id="f-gh" placeholder={t('plants.filter.gh')} class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+    </div>
+
+    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer pt-1">
+      <input type="checkbox" id="f-verified" class="rounded text-emerald-600" />
+      <span>{t('plants.filter.verifiedOnly')}</span>
+    </label>
+  </section>
+
+  <ul id="plants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {plants.map((p) => {
+      const commonName = lang === 'en' ? (p.Nazwa_EN || p.Nazwa_PL) : p.Nazwa_PL;
+      return (
+        <li
+          class="plant-card bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:border-emerald-500 transition flex flex-col justify-between gap-4"
+          data-slug={p.Slug}
+          data-latin={(p.Nazwa_Lacinska || '').toLowerCase()}
+          data-common={(commonName || '').toLowerCase()}
+          data-plan={p.Plan_Akwarium || ''}
+          data-typ={p.Typ_Wzrostu || ''}
+          data-trudnosc={p.Trudnosc || ''}
+          data-swiatlo={p.Oswietlenie_Poziom || ''}
+          data-co2={p.CO2_Wymagania || ''}
+          data-litraz={p.Min_Litraz_L ?? ''}
+          data-temp-min={p.Temp_Min_C ?? ''}
+          data-temp-max={p.Temp_Max_C ?? ''}
+          data-ph-min={p.pH_Min ?? ''}
+          data-ph-max={p.pH_Max ?? ''}
+          data-gh-min={p.GH_Min_dGH ?? ''}
+          data-gh-max={p.GH_Max_dGH ?? ''}
+          data-status={p.Status_Wpisu || ''}
+        >
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <a
+                href={withBase(`/${lang}/rosliny/${p.Slug}/`)}
+                class="font-bold italic text-slate-900 hover:text-emerald-700 text-base leading-snug"
+              >
+                {p.Nazwa_Lacinska}
+              </a>
+              {p.Status_Wpisu === 'Szkic_do_weryfikacji' && (
+                <span class="shrink-0 text-[10px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">
+                  Szkic
+                </span>
+              )}
+            </div>
+            {commonName && <p class="text-xs text-slate-500 mb-3">{commonName}</p>}
+
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              {p.Plan_Akwarium && <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">{p.Plan_Akwarium}</span>}
+              {p.Typ_Wzrostu && <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded">{p.Typ_Wzrostu}</span>}
+              {p.Trudnosc && <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded">{p.Trudnosc}</span>}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+            <a
+              href={withBase(`/${lang}/rosliny/${p.Slug}/`)}
+              class="font-semibold text-emerald-700 hover:text-emerald-900"
+            >
+              {t('plants.details')} →
+            </a>
+            <button
+              type="button"
+              class="compare-toggle-btn border border-slate-300 hover:border-amber-500 px-2.5 py-1 rounded font-medium text-slate-700 transition"
+              data-slug={p.Slug}
+              data-add-label={t('plants.compareAdd')}
+              data-added-label={t('plants.compareAdded')}
+            >
+              {t('plants.compareAdd')}
+            </button>
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+</div>
+
+<script>
+  import { initPlantsCatalog } from '../scripts/plantsCatalog.js';
+  initPlantsCatalog();
+</script>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { useTranslations, withBase } from '../../../i18n/utils';
+
+const t = useTranslations('pl');
+---
+<BaseLayout title={t('nav.tanks')} lang="pl" switchLangUrl={withBase('/en/moje-akwaria/')}>
+  <h1 class="text-3xl font-extrabold text-slate-900 mb-3">{t('nav.tanks')}</h1>
+  <p class="text-slate-600 mb-8">Dokumentacja własnych zbiorników, konfiguracja techniczna, obsada oraz dziennik zmian.</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xl font-bold text-slate-900">Akwarium 250L (Roślinne)</h2>
+        <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Aktywne</span>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Miejsce na przeniesienie pełnej karty technicznej zbiornika 250L z wersji 1.0.</p>
+    </div>
+  </div>
+</BaseLayout>

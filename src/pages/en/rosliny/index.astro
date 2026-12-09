@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PlantsCatalog from '../../../components/PlantsCatalog.astro';
+import { useTranslations, withBase } from '../../../i18n/utils';
+
+const t = useTranslations('en');
+---
+<BaseLayout title={t('nav.plants')} lang="en" switchLangUrl={withBase('/pl/rosliny/')}>
+  <PlantsCatalog lang="en" />
+</BaseLayout>

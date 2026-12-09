@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CompareView from '../../../components/CompareView.astro';
+import { useTranslations, withBase } from '../../../i18n/utils';
+
+const t = useTranslations('en');
+---
+<BaseLayout title={t('nav.compare')} lang="en" switchLangUrl={withBase('/pl/porownaj/')}>
+  <CompareView lang="en" />
+</BaseLayout>
