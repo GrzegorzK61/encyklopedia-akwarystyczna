@@ -17,7 +17,8 @@ const przycinanie = lang === 'en' ? (plant.Przycinanie_EN || plant.Przycinanie_P
 const pochodzenie = lang === 'en' ? (plant.Pochodzenie_EN || plant.Pochodzenie_PL) : plant.Pochodzenie_PL;
 const swiatloOpis = lang === 'en' ? (plant.Oswietlenie_Opis_EN || plant.Oswietlenie_Opis_PL) : plant.Oswietlenie_Opis_PL;
 
-const localImgUrl = withBase(`/images/rosliny/${plant.Slug}.jpg`);
+const localWebpUrl = withBase(`/images/rosliny/${plant.Slug}.webp`);
+const localJpgUrl = withBase(`/images/rosliny/${plant.Slug}.jpg`);
 const fallbackImgUrl = plant.Zdjecie_URL || '';
 
 const linkedSources = (plant.ID_Zrodel || [])
@@ -59,11 +60,13 @@ const formatRange = (min: any, max: any, unit = '') => {
     <div id="photo-wrapper" class="w-full md:w-80 shrink-0 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800">
       <img
         id="plant-photo"
-        src={localImgUrl}
+        src={localWebpUrl}
+        data-jpg={localJpgUrl}
         data-fallback={fallbackImgUrl}
         alt={plant.Nazwa_Lacinska}
         class="w-full h-56 object-cover"
       />
+
       {plant.Zdjecie_Licencja && (
         <p class="text-[11px] text-slate-500 dark:text-slate-400 px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
           Fot.: {plant.Zdjecie_Licencja}
@@ -162,9 +165,11 @@ const formatRange = (min: any, max: any, unit = '') => {
   const box = document.getElementById('photo-wrapper');
   if (img && box) {
     img.addEventListener('error', () => {
-      const fb = img.dataset.fallback;
-      if (fb && img.src !== fb) {
-        img.src = fb;
+      if (!img.dataset.triedJpg) {
+        img.dataset.triedJpg = '1';
+        img.src = img.dataset.jpg;
+      } else if (img.dataset.fallback && img.src !== img.dataset.fallback) {
+        img.src = img.dataset.fallback;
       } else {
         box.style.display = 'none';
       }

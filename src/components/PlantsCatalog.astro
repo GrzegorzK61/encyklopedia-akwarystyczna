@@ -138,12 +138,13 @@ const co2Options = uniqueValues('CO2_Wymagania', false);
             >
               <span class="text-3xl opacity-40 select-none group-hover:scale-110 transition-transform duration-300">🌿</span>
               <img
-                src={withBase(`/images/rosliny/${p.Slug}.jpg`)}
+                src={withBase(`/images/rosliny/${p.Slug}.webp`)}
+                data-jpg={withBase(`/images/rosliny/${p.Slug}.jpg`)}
                 data-fallback={p.Zdjecie_URL || ''}
                 alt={p.Nazwa_Lacinska}
                 loading="lazy"
                 class="plant-thumb absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.src=this.dataset.fallback;}else{this.style.display='none';}"
+                onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src=this.dataset.jpg;}else if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.style.display='none';}"
               />
             </a>
 
@@ -183,7 +184,7 @@ const co2Options = uniqueValues('CO2_Wymagania', false);
               data-add-label={t('plants.compareAdd')}
               data-added-label={t('plants.compareAdded')}
             >
-              {t('plants.compareAdd')}
+              {t('plants.compareAdd')}Dostosowaniem Twojego edytora formularzowego w Google Apps Script do nowej struktury zakładek Rosliny_v2 i Zrodla
             </button>
           </div>
         </li>
