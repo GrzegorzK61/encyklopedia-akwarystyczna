@@ -104,6 +104,7 @@ export function initPlantsCatalog() {
       btn.textContent = active ? btn.dataset.addedLabel : btn.dataset.addLabel;
       btn.classList.toggle('bg-amber-100', active);
       btn.classList.toggle('border-amber-500', active);
+      btn.classList.toggle('dark:text-slate-900', active);
     });
   }
 

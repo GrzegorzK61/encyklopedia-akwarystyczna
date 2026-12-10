@@ -41,10 +41,10 @@ const lightPlants = roslinyData.map((p) => ({
 >
   <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
     <div>
-      <h1 class="text-3xl font-extrabold text-slate-900">
+      <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">
         {lang === 'pl' ? 'Porównywarka gatunków' : 'Species Comparison'}
       </h1>
-      <p class="text-sm text-slate-600 mt-1">
+      <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
         {lang === 'pl'
           ? 'Zestawienie wymagań i automatyczna analiza wspólnych parametrów wody (maks. 4 gatunki).'
           : 'Side-by-side requirements and automatic water parameter compatibility check (max. 4 species).'}
@@ -54,14 +54,14 @@ const lightPlants = roslinyData.map((p) => ({
     <button
       type="button"
       id="btn-clear-compare"
-      class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg transition"
+      class="bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition"
     >
       {lang === 'pl' ? 'Wyczyść listę' : 'Clear list'}
     </button>
   </div>
 
-  <div id="compare-empty" class="bg-white border border-slate-200 rounded-xl p-10 text-center">
-    <p class="text-slate-600 mb-4">
+  <div id="compare-empty" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center">
+    <p class="text-slate-600 dark:text-slate-400 mb-4">
       {lang === 'pl'
         ? 'Nie wybrano jeszcze żadnych roślin do porównania.'
         : 'No plants selected for comparison yet.'}
@@ -76,7 +76,7 @@ const lightPlants = roslinyData.map((p) => ({
 
   <div id="compare-content" style="display: none;">
     <div id="compare-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
-    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-x-auto">
       <table id="compare-table" class="w-full border-collapse"></table>
     </div>
   </div>

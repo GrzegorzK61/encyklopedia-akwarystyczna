@@ -45,64 +45,64 @@ const co2Options = uniqueValues('CO2_Wymagania', false);
   data-label-species={t('plants.species')}
 >
   <div class="mb-6">
-    <h1 class="text-3xl font-extrabold text-slate-900 mb-2">{t('plants.title')}</h1>
-    <p id="results-count" class="text-sm font-medium text-emerald-800">
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">{t('plants.title')}</h1>
+    <p id="results-count" class="text-sm font-medium text-emerald-800 dark:text-emerald-400">
       {t('plants.shown')}: {plants.length} {t('plants.of')} {plants.length} {t('plants.species')}
     </p>
   </div>
 
-  <section class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-8 space-y-4">
+  <section class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm mb-8 space-y-4">
     <div class="flex flex-col sm:flex-row gap-3">
       <input
         type="text"
         id="filter-search"
         placeholder={t('plants.search')}
-        class="flex-1 border border-slate-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-600"
+        class="flex-1 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-600"
       />
       <button
         type="button"
         id="btn-reset-filters"
-        class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-lg text-sm transition"
+        class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium px-4 py-2 rounded-lg text-sm transition"
       >
         {t('plants.reset')}
       </button>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-      <select id="f-plan" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+      <select id="f-plan" class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
         <option value="">{t('plants.filter.plan')}</option>
         {plans.map((v) => <option value={v}>{v}</option>)}
       </select>
 
-      <select id="f-typ" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+      <select id="f-typ" class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
         <option value="">{t('plants.filter.type')}</option>
         {types.map((v) => <option value={v}>{v}</option>)}
       </select>
 
-      <select id="f-trudnosc" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+      <select id="f-trudnosc" class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
         <option value="">{t('plants.filter.difficulty')}</option>
         {difficulties.map((v) => <option value={v}>{v}</option>)}
       </select>
 
-      <select id="f-swiatlo" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+      <select id="f-swiatlo" class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
         <option value="">{t('plants.filter.light')}</option>
         {lights.map((v) => <option value={v}>{v}</option>)}
       </select>
 
-      <select id="f-co2" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+      <select id="f-co2" class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
         <option value="">{t('plants.filter.co2')}</option>
         {co2Options.map((v) => <option value={v}>{v}</option>)}
       </select>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
-      <input type="number" id="f-litraz" placeholder={t('plants.filter.volume')} class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-      <input type="number" step="0.5" id="f-temp" placeholder={t('plants.filter.temp')} class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-      <input type="number" step="0.1" id="f-ph" placeholder={t('plants.filter.ph')} class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-      <input type="number" step="1" id="f-gh" placeholder={t('plants.filter.gh')} class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <input type="number" id="f-litraz" placeholder={t('plants.filter.volume')} class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm" />
+      <input type="number" step="0.5" id="f-temp" placeholder={t('plants.filter.temp')} class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm" />
+      <input type="number" step="0.1" id="f-ph" placeholder={t('plants.filter.ph')} class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm" />
+      <input type="number" step="1" id="f-gh" placeholder={t('plants.filter.gh')} class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm" />
     </div>
 
-    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer pt-1">
+    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 cursor-pointer pt-1">
       <input type="checkbox" id="f-verified" class="rounded text-emerald-600" />
       <span>{t('plants.filter.verifiedOnly')}</span>
     </label>
@@ -113,7 +113,7 @@ const co2Options = uniqueValues('CO2_Wymagania', false);
       const commonName = lang === 'en' ? (p.Nazwa_EN || p.Nazwa_PL) : p.Nazwa_PL;
       return (
         <li
-          class="plant-card bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:border-emerald-500 transition flex flex-col justify-between gap-4"
+          class="plant-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm hover:border-emerald-500 dark:hover:border-emerald-500 transition flex flex-col justify-between gap-4 overflow-hidden"
           data-slug={p.Slug}
           data-latin={(p.Nazwa_Lacinska || '').toLowerCase()}
           data-common={(commonName || '').toLowerCase()}
@@ -150,35 +150,35 @@ const co2Options = uniqueValues('CO2_Wymagania', false);
             <div class="flex items-start justify-between gap-2 mb-1">
               <a
                 href={withBase(`/${lang}/rosliny/${p.Slug}/`)}
-                class="font-bold italic text-slate-900 hover:text-emerald-700 text-base leading-snug"
+                class="font-bold italic text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 text-base leading-snug"
               >
                 {p.Nazwa_Lacinska}
               </a>
               {p.Status_Wpisu === 'Szkic_do_weryfikacji' && (
-                <span class="shrink-0 text-[10px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">
+                <span class="shrink-0 text-[10px] font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded">
                   Szkic
                 </span>
               )}
             </div>
-            {commonName && <p class="text-xs text-slate-500 mb-3">{commonName}</p>}
+            {commonName && <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">{commonName}</p>}
 
             <div class="flex flex-wrap gap-1.5 text-[11px]">
-              {p.Plan_Akwarium && <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">{p.Plan_Akwarium}</span>}
-              {p.Typ_Wzrostu && <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded">{p.Typ_Wzrostu}</span>}
-              {p.Trudnosc && <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded">{p.Trudnosc}</span>}
+              {p.Plan_Akwarium && <span class="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded">{p.Plan_Akwarium}</span>}
+              {p.Typ_Wzrostu && <span class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded">{p.Typ_Wzrostu}</span>}
+              {p.Trudnosc && <span class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded">{p.Trudnosc}</span>}
             </div>
           </div>
 
-          <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
             <a
               href={withBase(`/${lang}/rosliny/${p.Slug}/`)}
-              class="font-semibold text-emerald-700 hover:text-emerald-900"
+              class="font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300"
             >
               {t('plants.details')} →
             </a>
             <button
               type="button"
-              class="compare-toggle-btn border border-slate-300 hover:border-amber-500 px-2.5 py-1 rounded font-medium text-slate-700 transition"
+              class="compare-toggle-btn border border-slate-300 dark:border-slate-700 hover:border-amber-500 px-2.5 py-1 rounded font-medium text-slate-700 dark:text-slate-300 transition"
               data-slug={p.Slug}
               data-add-label={t('plants.compareAdd')}
               data-added-label={t('plants.compareAdded')}

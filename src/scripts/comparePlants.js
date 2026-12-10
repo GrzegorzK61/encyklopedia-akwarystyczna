@@ -74,7 +74,11 @@ export function initComparePlants() {
     const maxLitraz = Math.max(...selected.map((p) => p.Min_Litraz_L || 0));
 
     const badge = (res, label) => `
-      <div class="p-3 rounded-lg border ${res.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}">
+      <div class="p-3 rounded-lg border ${
+        res.ok
+          ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/70 text-emerald-900 dark:text-emerald-200'
+          : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800/70 text-red-900 dark:text-red-200'
+      }">
         <div class="text-xs opacity-75">${label}</div>
         <div class="font-bold text-sm mt-0.5">${res.text}</div>
       </div>
@@ -84,7 +88,7 @@ export function initComparePlants() {
       ${badge(tempOverlap, lang === 'pl' ? 'Wspólna temperatura' : 'Common temperature')}
       ${badge(phOverlap, lang === 'pl' ? 'Wspólne pH' : 'Common pH')}
       ${badge(ghOverlap, lang === 'pl' ? 'Wspólne GH' : 'Common GH')}
-      <div class="p-3 rounded-lg border bg-slate-50 border-slate-200 text-slate-900">
+      <div class="p-3 rounded-lg border bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
         <div class="text-xs opacity-75">${lang === 'pl' ? 'Wymagany min. litraż' : 'Min. tank volume'}</div>
         <div class="font-bold text-sm mt-0.5">${maxLitraz > 0 ? maxLitraz + ' L' : '—'}</div>
       </div>
@@ -104,24 +108,24 @@ export function initComparePlants() {
       { label: lang === 'pl' ? 'Tempo wzrostu' : 'Growth rate', get: (p) => p.Tempo_Wzrostu || '—' },
     ];
 
-    let html = '<thead><tr class="bg-slate-100 border-b border-slate-200">';
-    html += `<th class="p-3 text-left text-xs font-bold text-slate-600 w-44">${lang === 'pl' ? 'Parametr' : 'Parameter'}</th>`;
+    let html = '<thead><tr class="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">';
+    html += `<th class="p-3 text-left text-xs font-bold text-slate-600 dark:text-slate-300 w-44">${lang === 'pl' ? 'Parametr' : 'Parameter'}</th>`;
     selected.forEach((p) => {
       html += `
         <th class="p-3 text-left min-w-48">
           <div class="flex items-start justify-between gap-2">
-            <a href="${baseUrl}/${lang}/rosliny/${p.Slug}/" class="font-bold italic text-emerald-800 hover:underline text-sm">${p.Nazwa_Lacinska}</a>
-            <button type="button" data-remove="${p.Slug}" class="remove-compare-btn text-slate-400 hover:text-red-600 text-xs font-bold px-1" title="Usuń">✕</button>
+            <a href="${baseUrl}/${lang}/rosliny/${p.Slug}/" class="font-bold italic text-emerald-800 dark:text-emerald-400 hover:underline text-sm">${p.Nazwa_Lacinska}</a>
+            <button type="button" data-remove="${p.Slug}" class="remove-compare-btn text-slate-400 hover:text-red-500 text-xs font-bold px-1" title="Usuń">✕</button>
           </div>
         </th>
       `;
     });
-    html += '</tr></thead><tbody class="divide-y divide-slate-200 text-sm">';
+    html += '</tr></thead><tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">';
 
     rows.forEach((r) => {
-      html += `<tr class="hover:bg-slate-50"><td class="p-3 font-medium text-slate-600 bg-slate-50/50">${r.label}</td>`;
+      html += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-3 font-medium text-slate-600 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-950/40">${r.label}</td>`;
       selected.forEach((p) => {
-        html += `<td class="p-3 text-slate-800">${r.get(p)}</td>`;
+        html += `<td class="p-3 text-slate-800 dark:text-slate-200">${r.get(p)}</td>`;
       });
       html += '</tr>';
     });
