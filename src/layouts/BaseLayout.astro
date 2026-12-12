@@ -51,10 +51,11 @@ const targetSwitchUrl = switchLangUrl || withBase(`/${otherLang}/`);
           <button
             type="button"
             id="theme-toggle"
-            class="border border-emerald-400/50 hover:bg-emerald-800 px-2.5 py-1 rounded text-xs font-bold transition"
-            title="Zmień motyw (Jasny / Ciemny)"
+            class="border border-emerald-400/50 hover:bg-emerald-800 px-2.5 py-1 rounded text-xs font-bold transition flex items-center gap-1"
+            title="Zmień motyw (Jasny / Ciemny / Classic Desktop Aero)"
           >
-            🌓
+            <span id="theme-icon">☀️</span>
+            <span id="theme-label" class="hidden sm:inline">Jasny</span>
           </button>
 
           <a
@@ -106,12 +107,34 @@ const targetSwitchUrl = switchLangUrl || withBase(`/${otherLang}/`);
       window.addEventListener('ea-compare-updated', updateCompareBadge);
 
       const htmlEl = document.documentElement;
-      if (localStorage.getItem('ea_theme') === 'dark') {
-        htmlEl.classList.add('dark');
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+
+      const THEMES = [
+        { id: 'light', icon: '☀️', label: 'Jasny' },
+        { id: 'dark', icon: '🌙', label: 'Ciemny' },
+        { id: 'aero', icon: '🪟', label: 'Aero' },
+      ];
+
+      function applyTheme(themeId) {
+        htmlEl.classList.remove('dark', 'theme-aero');
+        if (themeId === 'dark') htmlEl.classList.add('dark');
+        if (themeId === 'aero') htmlEl.classList.add('theme-aero');
+
+        const current = THEMES.find((t) => t.id === themeId) || THEMES[0];
+        if (themeIcon) themeIcon.textContent = current.icon;
+        if (themeLabel) themeLabel.textContent = current.label;
+        localStorage.setItem('ea_theme', current.id);
       }
-      document.getElementById('theme-toggle')?.addEventListener('click', () => {
-        const isDark = htmlEl.classList.toggle('dark');
-        localStorage.setItem('ea_theme', isDark ? 'dark' : 'light');
+
+      const savedTheme = localStorage.getItem('ea_theme') || 'light';
+      applyTheme(savedTheme);
+
+      themeBtn?.addEventListener('click', () => {
+        const currentId = localStorage.getItem('ea_theme') || 'light';
+        const nextIndex = (THEMES.findIndex((t) => t.id === currentId) + 1) % THEMES.length;
+        applyTheme(THEMES[nextIndex].id);
       });
     </script>
   </body>

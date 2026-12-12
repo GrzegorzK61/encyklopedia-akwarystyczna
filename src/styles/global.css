@@ -1,2 +1,128 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   MOTYW CLASSIC DESKTOP (WINDOWS AERO STYLE) DLA PUBLICZNEJ STRONY ASTRO
+   ========================================================================== */
+html.theme-aero body {
+  background-color: #EBF1F6 !important;
+  color: #1E293B !important;
+}
+
+/* Nagłówek główny (Pasek okna Windows 7 / Vista) */
+html.theme-aero header {
+  background: linear-gradient(180deg, #E8F0F8 0%, #DCE6F1 100%) !important;
+  color: #1E293B !important;
+  border-bottom: 1px solid #C5D3E0 !important;
+  box-shadow: 0 2px 6px rgba(30, 41, 59, 0.08) !important;
+}
+
+html.theme-aero header a,
+html.theme-aero header button {
+  color: #1E293B !important;
+}
+
+html.theme-aero header a:hover,
+html.theme-aero header button:hover {
+  color: #155394 !important;
+  background-color: #D0E4F7 !important;
+}
+
+html.theme-aero header span[class*="cursor-not-allowed"] {
+  color: #64748B !important;
+}
+
+/* Karty, kontenery, sekcje i tabele */
+html.theme-aero .bg-white,
+html.theme-aero article,
+html.theme-aero section.bg-white,
+html.theme-aero li.plant-card,
+html.theme-aero #compare-empty,
+html.theme-aero #compare-content > div.bg-white {
+  background-color: #F8FAFC !important;
+  border-color: #C5D3E0 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 6px rgba(30, 41, 59, 0.06) !important;
+}
+
+html.theme-aero li.plant-card:hover,
+html.theme-aero section a[class*="hover:border-emerald-500"]:hover {
+  border-color: #1E6BB8 !important;
+  box-shadow: 0 0 0 3px #D0E4F7, 0 2px 6px rgba(30, 41, 59, 0.08) !important;
+}
+
+/* Pola formularzy i filtrów */
+html.theme-aero input[type="text"],
+html.theme-aero input[type="number"],
+html.theme-aero select {
+  background-color: #FFFFFF !important;
+  color: #1E293B !important;
+  border-color: #C5D3E0 !important;
+  border-radius: 4px !important;
+}
+
+html.theme-aero input:focus,
+html.theme-aero select:focus {
+  border-color: #1E6BB8 !important;
+  box-shadow: 0 0 0 3px #D0E4F7 !important;
+}
+
+/* Akcenty i linki (Klasyczny błękit Windows #1E6BB8) */
+html.theme-aero .text-emerald-700,
+html.theme-aero .text-emerald-800,
+html.theme-aero .text-emerald-900,
+html.theme-aero a.hover\:text-emerald-700:hover {
+  color: #1E6BB8 !important;
+}
+
+html.theme-aero .bg-emerald-700 {
+  background-color: #1E6BB8 !important;
+  color: #FFFFFF !important;
+  border-radius: 4px !important;
+}
+
+html.theme-aero .bg-emerald-700:hover {
+  background-color: #155394 !important;
+}
+
+/* Banery nagłówkowe w Moje Akwaria i Stopka karty gatunku */
+html.theme-aero div[class*="from-emerald-900"],
+html.theme-aero article > footer {
+  background: linear-gradient(180deg, #E8F0F8 0%, #DCE6F1 100%) !important;
+  color: #1E293B !important;
+  border-bottom: 1px solid #C5D3E0 !important;
+}
+
+html.theme-aero div[class*="from-emerald-900"] *,
+html.theme-aero article > footer * {
+  color: #1E293B !important;
+}
+
+html.theme-aero article > footer a {
+  color: #1E6BB8 !important;
+}
+
+/* Nagłówki tabel i kafelki podrzędne */
+html.theme-aero thead tr,
+html.theme-aero .bg-slate-50,
+html.theme-aero .bg-slate-100 {
+  background-color: #DCE6F1 !important;
+  color: #1E293B !important;
+}
+
+/* Stopka główna strony */
+html.theme-aero body > footer {
+  background-color: #DCE6F1 !important;
+  color: #475569 !important;
+  border-top: 1px solid #C5D3E0 !important;
+}
+
+html.theme-aero body > footer a {
+  background-color: #F8FAFC !important;
+  color: #1E6BB8 !important;
+  border-color: #C5D3E0 !important;
+}
+
+html.theme-aero body > footer a:hover {
+  background-color: #D0E4F7 !important;
+}
