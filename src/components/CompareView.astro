@@ -7,29 +7,43 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+const baseUrl = withBase('');
 
-// Przekazujemy tylko lekkie dane potrzebne do tabeli porównawczej
 const lightPlants = roslinyData.map((p) => ({
   Slug: p.Slug,
   Nazwa_Lacinska: p.Nazwa_Lacinska,
   Nazwa_PL: p.Nazwa_PL,
   Nazwa_EN: p.Nazwa_EN,
-  Plan_Akwarium: p.Plan_Akwarium,
-  Typ_Wzrostu: p.Typ_Wzrostu,
-  Trudnosc: p.Trudnosc,
+  Rodzina_Botaniczna: p.Rodzina_Botaniczna,
+  Plan_Akwarium: lang === 'en' ? (p.Plan_Akwarium_EN || p.Plan_Akwarium) : p.Plan_Akwarium,
+  Typ_Wzrostu: lang === 'en' ? (p.Typ_Wzrostu_EN || p.Typ_Wzrostu) : p.Typ_Wzrostu,
+  Kolor_Lisci: lang === 'en' ? (p.Kolor_Lisci_EN || p.Kolor_Lisci) : p.Kolor_Lisci,
+  Trudnosc: lang === 'en' ? (p.Trudnosc_EN || p.Trudnosc) : p.Trudnosc,
+  Oswietlenie_Poziom: lang === 'en' ? (p.Oswietlenie_Poziom_EN || p.Oswietlenie_Poziom) : p.Oswietlenie_Poziom,
+  CO2_Wymagania: lang === 'en' ? (p.CO2_Wymagania_EN || p.CO2_Wymagania) : p.CO2_Wymagania,
   Min_Litraz_L: p.Min_Litraz_L,
   Wysokosc_Min_Cm: p.Wysokosc_Min_Cm,
   Wysokosc_Max_Cm: p.Wysokosc_Max_Cm,
-  Oswietlenie_Poziom: p.Oswietlenie_Poziom,
-  CO2_Wymagania: p.CO2_Wymagania,
+  Szerokosc_Min_Cm: p.Szerokosc_Min_Cm,
+  Szerokosc_Max_Cm: p.Szerokosc_Max_Cm,
   Temp_Min_C: p.Temp_Min_C,
   Temp_Max_C: p.Temp_Max_C,
   pH_Min: p.pH_Min,
   pH_Max: p.pH_Max,
   GH_Min_dGH: p.GH_Min_dGH,
   GH_Max_dGH: p.GH_Max_dGH,
-  Tempo_Wzrostu: p.Tempo_Wzrostu,
+  KH_Min_dKH: p.KH_Min_dKH,
+  KH_Max_dKH: p.KH_Max_dKH,
+  CO2_Min_mg_l: p.CO2_Min_mg_l,
+  CO2_Max_mg_l: p.CO2_Max_mg_l,
+  NO3_Min: p.NO3_Min,
+  NO3_Max: p.NO3_Max,
+  PO4_Min: p.PO4_Min,
+  PO4_Max: p.PO4_Max,
+  K_Min: p.K_Min,
+  K_Max: p.K_Max,
+  Fe_Min: p.Fe_Min,
+  Fe_Max: p.Fe_Max,
 }));
 ---
 
@@ -75,7 +89,7 @@ const lightPlants = roslinyData.map((p) => ({
   </div>
 
   <div id="compare-content" style="display: none;">
-    <div id="compare-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+    <div id="compare-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6"></div>
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-x-auto">
       <table id="compare-table" class="w-full border-collapse"></table>
     </div>
