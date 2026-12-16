@@ -10,27 +10,66 @@ interface Props {
 const { plant, lang } = Astro.props;
 const t = useTranslations(lang);
 
-const commonName = lang === 'en' ? (plant.Nazwa_EN || plant.Nazwa_PL) : plant.Nazwa_PL;
-const opis = lang === 'en' ? (plant.Opis_EN || plant.Opis_PL) : plant.Opis_PL;
-const sadzenie = lang === 'en' ? (plant.Sadzenie_EN || plant.Sadzenie_PL) : plant.Sadzenie_PL;
-const przycinanie = lang === 'en' ? (plant.Przycinanie_EN || plant.Przycinanie_PL) : plant.Przycinanie_PL;
-const pochodzenie = lang === 'en' ? (plant.Pochodzenie_EN || plant.Pochodzenie_PL) : plant.Pochodzenie_PL;
-const swiatloOpis = lang === 'en' ? (plant.Oswietlenie_Opis_EN || plant.Oswietlenie_Opis_PL) : plant.Oswietlenie_Opis_PL;
+const isEn = lang === 'en';
+const pick = (plVal: any, enVal: any) => (isEn ? (enVal || plVal) : plVal);
+
+const commonName = pick(plant.Nazwa_PL, plant.Nazwa_EN);
+const planAkwarium = pick(plant.Plan_Akwarium, plant.Plan_Akwarium_EN);
+const typWzrostu = pick(plant.Typ_Wzrostu, plant.Typ_Wzrostu_EN);
+const kolorLisci = pick(plant.Kolor_Lisci, plant.Kolor_Lisci_EN);
+const trudnosc = pick(plant.Trudnosc, plant.Trudnosc_EN);
+const tempoWzrostu = pick(plant.Tempo_Wzrostu, plant.Tempo_Wzrostu_EN);
+const oswietleniePoziom = pick(plant.Oswietlenie_Poziom, plant.Oswietlenie_Poziom_EN);
+const co2Wymagania = pick(plant.CO2_Wymagania, plant.CO2_Wymagania_EN);
+const region = pick(plant.Region, plant.Region_EN);
+const mikrosiedlisko = pick(plant.Mikrosiedlisko, plant.Mikrosiedlisko_EN);
+const zastosowanie = pick(plant.Zastosowanie_Specjalne, plant.Zastosowanie_Specjalne_EN);
+
+const pochodzenie = pick(plant.Pochodzenie_PL, plant.Pochodzenie_EN);
+const swiatloOpis = pick(plant.Oswietlenie_Opis_PL, plant.Oswietlenie_Opis_EN);
+const twardoscOpis = pick(plant.Twardosc_Opis_PL, plant.Twardosc_Opis_EN);
+const nawozy = pick(plant.Nawozy_PL, plant.Nawozy_EN);
+const podmiany = pick(plant.Podmiany_Wody_PL, plant.Podmiany_Wody_EN);
+const opis = pick(plant.Opis_PL, plant.Opis_EN);
+const sadzenie = pick(plant.Sadzenie_PL, plant.Sadzenie_EN);
+const przycinanie = pick(plant.Przycinanie_PL, plant.Przycinanie_EN);
+const rozmnazanie = pick(plant.Rozmnazanie_PL, plant.Rozmnazanie_EN);
+const formaEmersyjna = pick(plant.Forma_Emersyjna_PL, plant.Forma_Emersyjna_EN);
 
 const localWebpUrl = withBase(`/images/rosliny/${plant.Slug}.webp`);
 const localJpgUrl = withBase(`/images/rosliny/${plant.Slug}.jpg`);
 const fallbackImgUrl = plant.Zdjecie_URL || '';
 
+// Dodatkowe zdjęcia do galerii: [slug]01.webp .. [slug]04.webp
+const extraGalleryUrls = ['01', '02', '03', '04'].map((num) =>
+  withBase(`/images/rosliny/${plant.Slug}${num}.webp`)
+);
+
+const sourceLinksMap = plant.Zrodla_Linki || {};
 const linkedSources = (plant.ID_Zrodel || [])
-  .map((id: string) => zrodlaData.find((s) => s.ID === id))
+  .map((id: string) => {
+    const found = zrodlaData.find((s) => s.ID === id);
+    if (!found) return null;
+    return {
+      ...found,
+      directUrl: sourceLinksMap[id] || found.URL,
+    };
+  })
   .filter(Boolean);
 
 const formatRange = (min: any, max: any, unit = '') => {
-  if (min !== null && max !== null) return `${min} – ${max} ${unit}`.trim();
-  if (min !== null) return `od ${min} ${unit}`.trim();
-  if (max !== null) return `do ${max} ${unit}`.trim();
+  if (min !== null && min !== undefined && max !== null && max !== undefined) {
+    return min === max ? `${min} ${unit}`.trim() : `${min} – ${max} ${unit}`.trim();
+  }
+  if (min !== null && min !== undefined) return `${isEn ? 'from' : 'od'} ${min} ${unit}`.trim();
+  if (max !== null && max !== undefined) return `${isEn ? 'up to' : 'do'} ${max} ${unit}`.trim();
   return '—';
 };
+
+const hasMacroMicro = [
+  plant.NO3_Min, plant.NO3_Max, plant.PO4_Min, plant.PO4_Max,
+  plant.K_Min, plant.K_Max, plant.Fe_Min, plant.Fe_Max
+].some((v) => v !== null && v !== undefined);
 ---
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -57,81 +96,179 @@ const formatRange = (min: any, max: any, unit = '') => {
 
 <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
   <div class="p-6 sm:p-8 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row gap-8 items-start">
-    <div id="photo-wrapper" class="w-full md:w-80 shrink-0 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800">
-      <img
-        id="plant-photo"
-        src={localWebpUrl}
-        data-jpg={localJpgUrl}
-        data-fallback={fallbackImgUrl}
-        alt={plant.Nazwa_Lacinska}
-        class="w-full h-56 object-cover"
-      />
+    <div id="photo-wrapper" class="w-full md:w-80 shrink-0">
+      <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800">
+        <img
+          id="plant-photo"
+          src={localWebpUrl}
+          data-jpg={localJpgUrl}
+          data-fallback={fallbackImgUrl}
+          alt={plant.Nazwa_Lacinska}
+          class="w-full h-56 object-cover"
+        />
+        {plant.Zdjecie_Licencja && (
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+            Fot.: {plant.Zdjecie_Licencja}
+          </p>
+        )}
+      </div>
 
-      {plant.Zdjecie_Licencja && (
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
-          Fot.: {plant.Zdjecie_Licencja}
-        </p>
-      )}
+      {/* Galeria dodatkowych ujęć ([slug]01.webp .. 04.webp) */}
+      <div id="extra-thumbs" class="grid grid-cols-5 gap-2 mt-2.5" style="display: none;">
+        <button
+          type="button"
+          id="main-thumb-btn"
+          class="gallery-thumb-btn h-12 rounded-lg overflow-hidden border-2 border-emerald-600 focus:outline-none"
+        >
+          <img id="main-thumb-img" src={localWebpUrl} alt="Główne" class="w-full h-full object-cover" />
+        </button>
+        {extraGalleryUrls.map((url, idx) => (
+          <button
+            type="button"
+            class="gallery-thumb-btn extra-thumb-item h-12 rounded-lg overflow-hidden border-2 border-transparent hover:border-emerald-500 focus:outline-none"
+            style="display: none;"
+          >
+            <img
+              src={url}
+              alt={`${plant.Nazwa_Lacinska} ${idx + 1}`}
+              class="w-full h-full object-cover"
+              onload="this.parentElement.style.display='block'; document.getElementById('extra-thumbs').style.display='grid';"
+              onerror="this.parentElement.remove();"
+            />
+          </button>
+        ))}
+      </div>
     </div>
 
     <div class="flex-1">
       <h1 class="text-3xl font-extrabold italic text-slate-900 dark:text-white mb-1">{plant.Nazwa_Lacinska}</h1>
-      {commonName && <p class="text-lg text-slate-600 dark:text-slate-400 mb-4">{commonName}</p>}
+      {commonName && <p class="text-lg text-slate-600 dark:text-slate-400 mb-1">{commonName}</p>}
+      {plant.Synonimy_Nazwy && (
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          <span class="font-semibold">{isEn ? 'Synonyms:' : 'Synonimy:'}</span> <span class="italic">{plant.Synonimy_Nazwy}</span>
+        </p>
+      )}
 
-      <div class="flex flex-wrap gap-2 mb-6">
-        {plant.Plan_Akwarium && <span class="bg-emerald-100 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-300 border border-transparent dark:border-emerald-800/60 text-xs font-semibold px-3 py-1 rounded-full">{plant.Plan_Akwarium}</span>}
-        {plant.Typ_Wzrostu && <span class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-medium px-3 py-1 rounded-full">{plant.Typ_Wzrostu}</span>}
-        {plant.Trudnosc && <span class="bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-medium px-3 py-1 rounded-full">{plant.Trudnosc}</span>}
+      <div class="flex flex-wrap gap-2 mb-6 mt-3">
+        {planAkwarium && <span class="bg-emerald-100 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-300 border border-transparent dark:border-emerald-800/60 text-xs font-semibold px-3 py-1 rounded-full">{planAkwarium}</span>}
+        {typWzrostu && <span class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-medium px-3 py-1 rounded-full">{typWzrostu}</span>}
+        {kolorLisci && <span class="bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-xs font-medium px-3 py-1 rounded-full">{kolorLisci}</span>}
+        {trudnosc && <span class="bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-medium px-3 py-1 rounded-full">{trudnosc}</span>}
       </div>
 
-      {opis && <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base">{opis}</p>}
+      {opis && <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base whitespace-pre-line">{opis}</p>}
     </div>
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
     <div class="p-6 sm:p-8">
-      <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Klasyfikacja i morfologia</h2>
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">
+        {isEn ? 'Taxonomy & Morphology' : 'Taksonomia i morfologia'}
+      </h2>
       <dl class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Mikrosiedlisko</dt><dd class="font-medium text-right dark:text-slate-200">{plant.Mikrosiedlisko || '—'}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Region</dt><dd class="font-medium text-right dark:text-slate-200">{plant.Region || '—'}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Pochodzenie</dt><dd class="font-medium text-right dark:text-slate-200">{pochodzenie || '—'}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Min. litraż</dt><dd class="font-medium text-right dark:text-slate-200">{plant.Min_Litraz_L ? `${plant.Min_Litraz_L} L` : '—'}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Wysokość</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.Wysokosc_Min_Cm, plant.Wysokosc_Max_Cm, 'cm')}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Tempo wzrostu</dt><dd class="font-medium text-right dark:text-slate-200">{plant.Tempo_Wzrostu || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Botanical family' : 'Rodzina botaniczna'}</dt><dd class="font-medium text-right dark:text-slate-200">{plant.Rodzina_Botaniczna || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Region' : 'Region występowania'}</dt><dd class="font-medium text-right dark:text-slate-200">{region || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Origin' : 'Pochodzenie'}</dt><dd class="font-medium text-right dark:text-slate-200">{pochodzenie || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Microhabitat' : 'Mikrosiedlisko'}</dt><dd class="font-medium text-right dark:text-slate-200">{mikrosiedlisko || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Min. tank volume' : 'Min. litraż'}</dt><dd class="font-medium text-right dark:text-slate-200">{plant.Min_Litraz_L ? `${plant.Min_Litraz_L} L` : '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Height' : 'Wysokość'}</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.Wysokosc_Min_Cm, plant.Wysokosc_Max_Cm, 'cm')}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Width' : 'Szerokość'}</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.Szerokosc_Min_Cm, plant.Szerokosc_Max_Cm, 'cm')}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Growth rate' : 'Tempo wzrostu'}</dt><dd class="font-medium text-right dark:text-slate-200">{tempoWzrostu || '—'}</dd></div>
+        {zastosowanie && (
+          <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Special uses' : 'Zastosowanie specjalne'}</dt><dd class="font-medium text-right dark:text-slate-200">{zastosowanie}</dd></div>
+        )}
       </dl>
     </div>
 
     <div class="p-6 sm:p-8">
-      <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Parametry wody i wymagania</h2>
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">
+        {isEn ? 'Water Parameters & Fertilization' : 'Parametry wody i nawożenie'}
+      </h2>
       <dl class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Temperatura</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.Temp_Min_C, plant.Temp_Max_C, '°C')}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Odczyn pH</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.pH_Min, plant.pH_Max)}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Twardość GH</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.GH_Min_dGH, plant.GH_Max_dGH, 'dGH')}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Oświetlenie</dt><dd class="font-medium text-right dark:text-slate-200">{plant.Oswietlenie_Poziom || '—'}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">CO2</dt><dd class="font-medium text-right dark:text-slate-200">{plant.CO2_Wymagania || '—'}</dd></div>
-        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Nawożenie</dt><dd class="font-medium text-right dark:text-slate-200">{plant.Nawozy_PL || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Temperature' : 'Temperatura'}</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.Temp_Min_C, plant.Temp_Max_C, '°C')}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">pH</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.pH_Min, plant.pH_Max)}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'General hardness (GH)' : 'Twardość ogólna (GH)'}</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.GH_Min_dGH, plant.GH_Max_dGH, 'dGH')}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Carbonate hardness (KH)' : 'Twardość węglanowa (KH)'}</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.KH_Min_dKH, plant.KH_Max_dKH, 'dKH')}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Lighting' : 'Oświetlenie'}</dt><dd class="font-medium text-right dark:text-slate-200">{oswietleniePoziom || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Photoperiod' : 'Długość dnia'}</dt><dd class="font-medium text-right dark:text-slate-200">{formatRange(plant.Dlugosc_Dnia_Min_H, plant.Dlugosc_Dnia_Max_H, 'h')}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">CO2</dt><dd class="font-medium text-right dark:text-slate-200">{co2Wymagania || '—'} {plant.CO2_Min_mg_l || plant.CO2_Max_mg_l ? `(${formatRange(plant.CO2_Min_mg_l, plant.CO2_Max_mg_l, 'mg/l')})` : ''}</dd></div>
+        {nawozy && <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">{isEn ? 'Fertilization' : 'Nawożenie'}</dt><dd class="font-medium text-right dark:text-slate-200">{nawozy}</dd></div>}
       </dl>
+
+      {hasMacroMicro && (
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+            {isEn ? 'Recommended Macro & Micro' : 'Zalecane stężenia makro / mikro'}
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/70">
+              <span class="text-slate-500 dark:text-slate-400 block">NO3</span>
+              <strong class="text-slate-900 dark:text-slate-100">{formatRange(plant.NO3_Min, plant.NO3_Max, 'mg/l')}</strong>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/70">
+              <span class="text-slate-500 dark:text-slate-400 block">PO4</span>
+              <strong class="text-slate-900 dark:text-slate-100">{formatRange(plant.PO4_Min, plant.PO4_Max, 'mg/l')}</strong>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/70">
+              <span class="text-slate-500 dark:text-slate-400 block">Potas (K)</span>
+              <strong class="text-slate-900 dark:text-slate-100">{formatRange(plant.K_Min, plant.K_Max, 'mg/l')}</strong>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/70">
+              <span class="text-slate-500 dark:text-slate-400 block">Żelazo (Fe)</span>
+              <strong class="text-slate-900 dark:text-slate-100">{formatRange(plant.Fe_Min, plant.Fe_Max, 'mg/l')}</strong>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   </div>
 
-  {(sadzenie || przycinanie || swiatloOpis) && (
+  {(sadzenie || przycinanie || swiatloOpis || rozmnazanie || formaEmersyjna || twardoscOpis || podmiany) && (
     <div class="p-6 sm:p-8 bg-slate-50/70 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800 space-y-6">
       {swiatloOpis && (
         <div>
-          <h3 class="font-bold text-slate-900 dark:text-white mb-1">💡 Oświetlenie w praktyce</h3>
-          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{swiatloOpis}</p>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">💡 {isEn ? 'Lighting in practice' : 'Oświetlenie w praktyce'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{swiatloOpis}</p>
         </div>
       )}
       {sadzenie && (
         <div>
-          <h3 class="font-bold text-slate-900 dark:text-white mb-1">🌱 Sadzenie</h3>
-          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{sadzenie}</p>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">🌱 {isEn ? 'Planting' : 'Sadzenie'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{sadzenie}</p>
         </div>
       )}
       {przycinanie && (
         <div>
-          <h3 class="font-bold text-slate-900 dark:text-white mb-1">✂️ Przycinanie i pielęgnacja</h3>
-          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{przycinanie}</p>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">✂️ {isEn ? 'Trimming & Maintenance' : 'Przycinanie i pielęgnacja'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{przycinanie}</p>
+        </div>
+      )}
+      {rozmnazanie && (
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">🌿 {isEn ? 'Propagation' : 'Rozmnażanie'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{rozmnazanie}</p>
+        </div>
+      )}
+      {formaEmersyjna && (
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">🏝️ {isEn ? 'Emersed form' : 'Forma emersyjna (nadwodna)'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{formaEmersyjna}</p>
+        </div>
+      )}
+      {(twardoscOpis || podmiany) && (
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 text-sm">
+          {twardoscOpis && (
+            <div>
+              <strong class="text-slate-900 dark:text-white block mb-0.5">{isEn ? 'Water hardness notes:' : 'Twardość wody w praktyce:'}</strong>
+              <p class="text-slate-700 dark:text-slate-300">{twardoscOpis}</p>
+            </div>
+          )}
+          {podmiany && (
+            <div>
+              <strong class="text-slate-900 dark:text-white block mb-0.5">{isEn ? 'Water changes:' : 'Podmiany wody:'}</strong>
+              <p class="text-slate-700 dark:text-slate-300">{podmiany}</p>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -143,19 +280,14 @@ const formatRange = (min: any, max: any, unit = '') => {
       <ul class="list-disc list-inside space-y-1">
         {linkedSources.map((src: any) => (
           <li>
-            <a href={src.URL} target="_blank" rel="noopener noreferrer" class="underline hover:text-white">
+            <a href={src.directUrl} target="_blank" rel="noopener noreferrer" class="underline hover:text-white">
               {src.Nazwa}
             </a> ({src.Kategoria})
           </li>
         ))}
       </ul>
     ) : (
-      <p class="text-emerald-300/70">Brak przypisanych kodów źródeł w arkuszu.</p>
-    )}
-    {plant.Zrodlo_Szczegolowe_URL && (
-      <p class="mt-2">
-        Bezpośredni odnośnik do karty gatunku: <a href={plant.Zrodlo_Szczegolowe_URL} target="_blank" rel="noopener noreferrer" class="underline">{plant.Zrodlo_Szczegolowe_URL}</a>
-      </p>
+      <p class="text-emerald-300/70">{isEn ? 'No source codes assigned.' : 'Brak przypisanych kodów źródeł.'}</p>
     )}
   </footer>
 </article>
@@ -163,27 +295,43 @@ const formatRange = (min: any, max: any, unit = '') => {
 <script is:inline>
   const img = document.getElementById('plant-photo');
   const box = document.getElementById('photo-wrapper');
+  const mainThumbImg = document.getElementById('main-thumb-img');
+
   if (img && box) {
     img.addEventListener('error', () => {
       if (!img.dataset.triedJpg) {
         img.dataset.triedJpg = '1';
         img.src = img.dataset.jpg;
+        if (mainThumbImg) mainThumbImg.src = img.dataset.jpg;
       } else if (img.dataset.fallback && img.src !== img.dataset.fallback) {
         img.src = img.dataset.fallback;
+        if (mainThumbImg) mainThumbImg.src = img.dataset.fallback;
       } else {
         box.style.display = 'none';
       }
     });
   }
 
+  document.querySelectorAll('.gallery-thumb-btn').forEach((thumbBtn) => {
+    thumbBtn.addEventListener('click', () => {
+      const thumbImg = thumbBtn.querySelector('img');
+      if (!thumbImg || !img) return;
+      img.src = thumbImg.src;
+      document.querySelectorAll('.gallery-thumb-btn').forEach((b) => {
+        b.classList.remove('border-emerald-600');
+        b.classList.add('border-transparent');
+      });
+      thumbBtn.classList.remove('border-transparent');
+      thumbBtn.classList.add('border-emerald-600');
+    });
+  });
+
   const btn = document.getElementById('detail-compare-btn');
   if (btn) {
     const slug = btn.dataset.slug;
     const sync = () => {
       let list = [];
-      try {
-        list = JSON.parse(localStorage.getItem('ea_compare_plants') || '[]');
-      } catch (e) {}
+      try { list = JSON.parse(localStorage.getItem('ea_compare_plants') || '[]'); } catch (e) {}
       const active = list.includes(slug);
       btn.textContent = active ? btn.dataset.addedLabel : btn.dataset.addLabel;
       btn.classList.toggle('bg-amber-100', active);
@@ -192,9 +340,7 @@ const formatRange = (min: any, max: any, unit = '') => {
     };
     btn.addEventListener('click', () => {
       let list = [];
-      try {
-        list = JSON.parse(localStorage.getItem('ea_compare_plants') || '[]');
-      } catch (e) {}
+      try { list = JSON.parse(localStorage.getItem('ea_compare_plants') || '[]'); } catch (e) {}
       list = list.includes(slug) ? list.filter((s) => s !== slug) : [...list.slice(0, 3), slug];
       localStorage.setItem('ea_compare_plants', JSON.stringify(list));
       sync();
