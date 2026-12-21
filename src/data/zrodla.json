@@ -40,5 +40,12 @@
     "URL": "https://seriouslyfish.com",
     "Kategoria": "Ryby i bezkręgowce",
     "Jezyk": "EN"
+  },
+  {
+    "ID": "POWO",
+    "Nazwa": "Plants of the World Online (Kew Science)",
+    "URL": "https://powo.science.kew.org/",
+    "Kategoria": "Rośliny",
+    "Jezyk": "EN"
   }
 ]
