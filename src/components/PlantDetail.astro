@@ -16,7 +16,20 @@ const pick = (plVal: any, enVal: any) => (isEn ? (enVal || plVal) : plVal);
 const commonName = pick(plant.Nazwa_PL, plant.Nazwa_EN);
 const planAkwarium = pick(plant.Plan_Akwarium, plant.Plan_Akwarium_EN);
 const typWzrostu = pick(plant.Typ_Wzrostu, plant.Typ_Wzrostu_EN);
-const kolorLisci = pick(plant.Kolor_Lisci, plant.Kolor_Lisci_EN);
+const kolorLisci = pick(plant.Kolorystyka || plant.Kolor_Lisci, plant.Kolor_Lisci_EN);
+const pochodzenie = pick(plant.Pochodzenie || plant.Pochodzenie_PL, plant.Pochodzenie_EN);
+const swiatloOpis = pick(plant.Oswietlenie_Opis || plant.Oswietlenie_Opis_PL, plant.Oswietlenie_Opis_EN);
+const twardoscOpis = pick(plant.Twardosc_Opis || plant.Twardosc_Opis_PL, plant.Twardosc_Opis_EN);
+const co2Opis = plant.CO2_Opis || '';
+const podloze = plant.Podloze || '';
+const systemKorzeniowy = plant.System_Korzeniowy || '';
+const nawozy = pick(plant.Nawozy || plant.Nawozy_PL, plant.Nawozy_EN);
+const podmiany = pick(plant.Podmiany_Wody || plant.Podmiany_Wody_PL, plant.Podmiany_Wody_EN);
+const opis = pick(plant.Opis || plant.Opis_PL, plant.Opis_EN);
+const sadzenie = pick(plant.Sadzenie || plant.Sadzenie_PL, plant.Sadzenie_EN);
+const przycinanie = pick(plant.Przycinanie || plant.Przycinanie_PL, plant.Przycinanie_EN);
+const rozmnazanie = pick(plant.Rozmnazanie || plant.Rozmnazanie_PL, plant.Rozmnazanie_EN);
+const formaEmersyjna = pick(plant.Forma_Emersyjna || plant.Forma_Emersyjna_PL, plant.Forma_Emersyjna_EN);
 const trudnosc = pick(plant.Trudnosc, plant.Trudnosc_EN);
 const tempoWzrostu = pick(plant.Tempo_Wzrostu, plant.Tempo_Wzrostu_EN);
 const oswietleniePoziom = pick(plant.Oswietlenie_Poziom, plant.Oswietlenie_Poziom_EN);
@@ -24,17 +37,6 @@ const co2Wymagania = pick(plant.CO2_Wymagania, plant.CO2_Wymagania_EN);
 const region = pick(plant.Region, plant.Region_EN);
 const mikrosiedlisko = pick(plant.Mikrosiedlisko, plant.Mikrosiedlisko_EN);
 const zastosowanie = pick(plant.Zastosowanie_Specjalne, plant.Zastosowanie_Specjalne_EN);
-
-const pochodzenie = pick(plant.Pochodzenie_PL, plant.Pochodzenie_EN);
-const swiatloOpis = pick(plant.Oswietlenie_Opis_PL, plant.Oswietlenie_Opis_EN);
-const twardoscOpis = pick(plant.Twardosc_Opis_PL, plant.Twardosc_Opis_EN);
-const nawozy = pick(plant.Nawozy_PL, plant.Nawozy_EN);
-const podmiany = pick(plant.Podmiany_Wody_PL, plant.Podmiany_Wody_EN);
-const opis = pick(plant.Opis_PL, plant.Opis_EN);
-const sadzenie = pick(plant.Sadzenie_PL, plant.Sadzenie_EN);
-const przycinanie = pick(plant.Przycinanie_PL, plant.Przycinanie_EN);
-const rozmnazanie = pick(plant.Rozmnazanie_PL, plant.Rozmnazanie_EN);
-const formaEmersyjna = pick(plant.Forma_Emersyjna_PL, plant.Forma_Emersyjna_EN);
 
 const localWebpUrl = withBase(`/images/rosliny/${plant.Slug}.webp`);
 const localJpgUrl = withBase(`/images/rosliny/${plant.Slug}.jpg`);
@@ -223,14 +225,8 @@ const hasMacroMicro = [
     </div>
   </div>
 
-  {(sadzenie || przycinanie || swiatloOpis || rozmnazanie || formaEmersyjna || twardoscOpis || podmiany) && (
+  {(sadzenie || przycinanie || swiatloOpis || co2Opis || podloze || systemKorzeniowy || rozmnazanie || formaEmersyjna || twardoscOpis || podmiany) && (
     <div class="p-6 sm:p-8 bg-slate-50/70 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800 space-y-6">
-      {swiatloOpis && (
-        <div>
-          <h3 class="font-bold text-slate-900 dark:text-white mb-1">💡 {isEn ? 'Lighting in practice' : 'Oświetlenie w praktyce'}</h3>
-          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{swiatloOpis}</p>
-        </div>
-      )}
       {sadzenie && (
         <div>
           <h3 class="font-bold text-slate-900 dark:text-white mb-1">🌱 {isEn ? 'Planting' : 'Sadzenie'}</h3>
@@ -241,6 +237,30 @@ const hasMacroMicro = [
         <div>
           <h3 class="font-bold text-slate-900 dark:text-white mb-1">✂️ {isEn ? 'Trimming & Maintenance' : 'Przycinanie i pielęgnacja'}</h3>
           <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{przycinanie}</p>
+        </div>
+      )}
+      {swiatloOpis && (
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">💡 {isEn ? 'Lighting in practice' : 'Oświetlenie w praktyce'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{swiatloOpis}</p>
+        </div>
+      )}
+      {co2Opis && (
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">🫧 {isEn ? 'CO2 notes' : 'CO2 w praktyce'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{co2Opis}</p>
+        </div>
+      )}
+      {podloze && (
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">🪨 {isEn ? 'Substrate' : 'Podłoże'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{podloze}</p>
+        </div>
+      )}
+      {systemKorzeniowy && (
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">🌿 {isEn ? 'Root system' : 'System korzeniowy'}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{systemKorzeniowy}</p>
         </div>
       )}
       {rozmnazanie && (

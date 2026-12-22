@@ -17,7 +17,7 @@ const lightPlants = roslinyData.map((p) => ({
   Rodzina_Botaniczna: p.Rodzina_Botaniczna,
   Plan_Akwarium: lang === 'en' ? (p.Plan_Akwarium_EN || p.Plan_Akwarium) : p.Plan_Akwarium,
   Typ_Wzrostu: lang === 'en' ? (p.Typ_Wzrostu_EN || p.Typ_Wzrostu) : p.Typ_Wzrostu,
-  Kolor_Lisci: lang === 'en' ? (p.Kolor_Lisci_EN || p.Kolor_Lisci) : p.Kolor_Lisci,
+  Kolor_Lisci: lang === 'en' ? (p.Kolor_Lisci_EN || p.Kolorystyka || p.Kolor_Lisci) : (p.Kolorystyka || p.Kolor_Lisci),
   Trudnosc: lang === 'en' ? (p.Trudnosc_EN || p.Trudnosc) : p.Trudnosc,
   Oswietlenie_Poziom: lang === 'en' ? (p.Oswietlenie_Poziom_EN || p.Oswietlenie_Poziom) : p.Oswietlenie_Poziom,
   CO2_Wymagania: lang === 'en' ? (p.CO2_Wymagania_EN || p.CO2_Wymagania) : p.CO2_Wymagania,
