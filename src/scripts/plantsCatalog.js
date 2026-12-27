@@ -9,6 +9,7 @@ export function initPlantsCatalog() {
 
   const cards = Array.from(document.querySelectorAll('.plant-card'));
   const countEl = document.getElementById('results-count');
+  let selectedTaxonomy = '';
 
   function matchToken(val, token) {
     if (!token) return true;
@@ -43,6 +44,11 @@ export function initPlantsCatalog() {
       if (show && fCo2 && d.co2 !== fCo2) show = false;
       if (show && verifiedOnly && d.status === 'Szkic_do_weryfikacji') show = false;
 
+      if (show && selectedTaxonomy) {
+        const tax = d.taxonomy || '';
+        show = tax === selectedTaxonomy || tax.startsWith(`${selectedTaxonomy} > `);
+      }
+
       if (show && !isNaN(uLitraz) && d.litraz && uLitraz < parseFloat(d.litraz)) show = false;
       if (show && !isNaN(uTemp)) {
         if (d.tempMin && uTemp < parseFloat(d.tempMin)) show = false;
@@ -76,6 +82,13 @@ export function initPlantsCatalog() {
     if (el) el.addEventListener('input', applyFilters);
   });
 
+  window.addEventListener('ea-taxonomy-change', (ev) => {
+    const nextPath = ev.detail?.path || '';
+    if (nextPath === selectedTaxonomy) return;
+    selectedTaxonomy = nextPath;
+    applyFilters();
+  });
+
   const resetBtn = document.getElementById('btn-reset-filters');
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
@@ -84,6 +97,10 @@ export function initPlantsCatalog() {
         document.getElementById(id).value = '';
       });
       document.getElementById('f-verified').checked = false;
+      selectedTaxonomy = '';
+      document.querySelectorAll('[data-taxonomy-path]').forEach((btn) => {
+        btn.classList.remove('bg-emerald-100', 'dark:bg-emerald-950', 'font-semibold');
+      });
       applyFilters();
     });
   }

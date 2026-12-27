@@ -1,5 +1,6 @@
 ---
 import { useTranslations, withBase, type Lang } from '../i18n/utils';
+import TaxonomyFilter from './TaxonomyFilter.astro';
 import roslinyData from '../data/rosliny.json';
 
 interface Props {
@@ -108,29 +109,38 @@ const co2Options = uniqueValues('CO2_Wymagania', false);
     </label>
   </section>
 
-  <ul id="plants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    {plants.map((p) => {
-      const commonName = lang === 'en' ? (p.Nazwa_EN || p.Nazwa_PL) : p.Nazwa_PL;
-      return (
-        <li
-          class="plant-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm hover:border-emerald-500 dark:hover:border-emerald-500 transition flex flex-col justify-between gap-4 overflow-hidden"
-          data-slug={p.Slug}
-          data-latin={(p.Nazwa_Lacinska || '').toLowerCase()}
-          data-common={(commonName || '').toLowerCase()}
-          data-plan={p.Plan_Akwarium || ''}
-          data-typ={p.Typ_Wzrostu || ''}
-          data-trudnosc={p.Trudnosc || ''}
-          data-swiatlo={p.Oswietlenie_Poziom || ''}
-          data-co2={p.CO2_Wymagania || ''}
-          data-litraz={p.Min_Litraz_L ?? ''}
-          data-temp-min={p.Temp_Min_C ?? ''}
-          data-temp-max={p.Temp_Max_C ?? ''}
-          data-ph-min={p.pH_Min ?? ''}
-          data-ph-max={p.pH_Max ?? ''}
-          data-gh-min={p.GH_Min_dGH ?? ''}
-          data-gh-max={p.GH_Max_dGH ?? ''}
-          data-status={p.Status_Wpisu || ''}
-        >
+    <div class="mb-6">
+      <TaxonomyFilter
+        items={plants}
+        label={lang === 'pl' ? 'Taksonomia i kategoria' : 'Taxonomy & category'}
+      />
+    </div>
+
+    <ul id="plants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {plants.map((p) => {
+        const commonName = lang === 'en' ? (p.Nazwa_EN || p.Nazwa_PL) : p.Nazwa_PL;
+       return (
+         <li
+           class="plant-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm hover:border-emerald-500 dark:hover:border-emerald-500 transition flex flex-col justify-between gap-4 overflow-hidden"
+           data-slug={p.Slug}
+            data-latin={(p.Nazwa_Lacinska || '').toLowerCase()}
+            data-common={(commonName || '').toLowerCase()}
+            data-plan={p.Plan_Akwarium || ''}
+            data-typ={p.Typ_Wzrostu || ''}
+            data-trudnosc={p.Trudnosc || ''}
+            data-swiatlo={p.Oswietlenie_Poziom || ''}
+            data-co2={p.CO2_Wymagania || ''}
+            data-litraz={p.Min_Litraz_L ?? ''}
+            data-temp-min={p.Temp_Min_C ?? ''}
+            data-temp-max={p.Temp_Max_C ?? ''}
+            data-ph-min={p.pH_Min ?? ''}
+            data-ph-max={p.pH_Max ?? ''}
+            data-gh-min={p.GH_Min_dGH ?? ''}
+            data-gh-max={p.GH_Max_dGH ?? ''}
+            data-status={p.Status_Wpisu || ''}
+            data-taxonomy={(p.Taksonomia_Lista || []).join(' > ')}
+          >
+
           <div>
             <a
               href={withBase(`/${lang}/rosliny/${p.Slug}/`)}

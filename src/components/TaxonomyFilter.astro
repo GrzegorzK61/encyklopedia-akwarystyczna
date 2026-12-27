@@ -1,0 +1,70 @@
+---
+interface Props {
+  items: Array<{ Taksonomia_Lista?: string[] }>;
+  label?: string;
+}
+
+const { items, label = 'Kategoria / Taksonomia' } = Astro.props;
+
+const counts = new Map<string, number>();
+for (const item of items) {
+  const parts = Array.isArray(item.Taksonomia_Lista) ? item.Taksonomia_Lista : [];
+  for (let i = 0; i < parts.length; i++) {
+    const pathKey = parts.slice(0, i + 1).join(' > ');
+    counts.set(pathKey, (counts.get(pathKey) || 0) + 1);
+  }
+}
+
+const sortedPaths = Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], 'pl'));
+---
+
+<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4" data-taxonomy-filter>
+  <div class="flex items-center justify-between gap-2 mb-3">
+    <h2 class="text-sm font-bold text-slate-900 dark:text-white">{label}</h2>
+    <button
+      type="button"
+      class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+      data-taxonomy-reset
+    >
+      Wszystkie
+    </button>
+  </div>
+
+  <ul class="space-y-1 text-sm">
+    {sortedPaths.map(([pathKey, count]) => {
+      const depth = pathKey.split(' > ').length - 1;
+      const nodeName = pathKey.split(' > ').pop();
+      return (
+        <li style={`padding-left: ${depth * 14}px`}>
+          <button
+            type="button"
+            data-taxonomy-path={pathKey}
+            class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            <span class="truncate text-slate-800 dark:text-slate-200">{nodeName}</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 shrink-0">{count}</span>
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+</div>
+
+<script is:inline>
+  document.querySelectorAll('[data-taxonomy-filter]').forEach((box) => {
+    const emit = (path) => {
+      box.querySelectorAll('[data-taxonomy-path]').forEach((btn) => {
+        const active = path !== '' && btn.dataset.taxonomyPath === path;
+        btn.classList.toggle('bg-emerald-100', active);
+        btn.classList.toggle('dark:bg-emerald-950', active);
+        btn.classList.toggle('font-semibold', active);
+      });
+      window.dispatchEvent(new CustomEvent('ea-taxonomy-change', { detail: { path } }));
+    };
+
+    box.querySelectorAll('[data-taxonomy-path]').forEach((btn) => {
+      btn.addEventListener('click', () => emit(btn.dataset.taxonomyPath || ''));
+    });
+    box.querySelector('[data-taxonomy-reset]')?.addEventListener('click', () => emit(''));
+  });
+</script>

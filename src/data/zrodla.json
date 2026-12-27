@@ -31,14 +31,14 @@
     "ID": "FISHBASE",
     "Nazwa": "FishBase (Global Information System on Fishes)",
     "URL": "https://fishbase.se",
-    "Kategoria": "Ryby i bezkręgowce",
+    "Kategoria": "Ryby / Bezkręgowce",
     "Jezyk": "EN"
   },
   {
     "ID": "SERIOUSLYFISH",
     "Nazwa": "Seriously Fish Knowledge Base",
     "URL": "https://seriouslyfish.com",
-    "Kategoria": "Ryby i bezkręgowce",
+    "Kategoria": "Ryby / Bezkręgowce",
     "Jezyk": "EN"
   },
   {
