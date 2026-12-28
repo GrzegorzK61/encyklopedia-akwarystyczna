@@ -37,6 +37,19 @@ const co2Wymagania = pick(plant.CO2_Wymagania, plant.CO2_Wymagania_EN);
 const region = pick(plant.Region, plant.Region_EN);
 const mikrosiedlisko = pick(plant.Mikrosiedlisko, plant.Mikrosiedlisko_EN);
 const zastosowanie = pick(plant.Zastosowanie_Specjalne, plant.Zastosowanie_Specjalne_EN);
+const autorstwo = String(plant.Autorstwo || '').trim();
+const nazwaHandlowa = String(plant.Nazwa_Handlowa || '').trim();
+const taksonomiaWstep = String(plant.Taksonomia_Wstep || '').trim();
+
+const klasyfikacjaLinie = String(plant.Klasyfikacja_Taksonomiczna || '')
+  .split(/\r?\n/)
+  .map((line) => line.replace(/^[•\-*]\s*/, '').trim())
+  .filter(Boolean);
+
+const synonimyLinie = String(plant.Synonimy_Nazwy || '')
+  .split(/\r?\n|;/)
+  .map((line) => line.replace(/^[•\-*]\s*/, '').trim())
+  .filter(Boolean);
 
 const localWebpUrl = withBase(`/images/rosliny/${plant.Slug}.webp`);
 const localJpgUrl = withBase(`/images/rosliny/${plant.Slug}.jpg`);
@@ -143,11 +156,14 @@ const hasMacroMicro = [
     </div>
 
     <div class="flex-1">
-      <h1 class="text-3xl font-extrabold italic text-slate-900 dark:text-white mb-1">{plant.Nazwa_Lacinska}</h1>
+      <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
+        <span class="italic">{plant.Nazwa_Lacinska}</span>
+        {autorstwo && <span class="font-semibold text-2xl text-slate-700 dark:text-slate-300"> {autorstwo}</span>}
+      </h1>
       {commonName && <p class="text-lg text-slate-600 dark:text-slate-400 mb-1">{commonName}</p>}
-      {plant.Synonimy_Nazwy && (
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-          <span class="font-semibold">{isEn ? 'Synonyms:' : 'Synonimy:'}</span> <span class="italic">{plant.Synonimy_Nazwy}</span>
+      {nazwaHandlowa && (
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+          <span class="font-semibold">{isEn ? 'Trade name:' : 'Nazwa handlowa:'}</span> {nazwaHandlowa}
         </p>
       )}
 
@@ -161,6 +177,53 @@ const hasMacroMicro = [
       {opis && <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base whitespace-pre-line">{opis}</p>}
     </div>
   </div>
+
+    {(taksonomiaWstep || klasyfikacjaLinie.length > 0 || synonimyLinie.length > 0) && (
+      <section class="p-6 sm:p-8 border-b border-slate-200 dark:border-slate-800 space-y-6">
+        {taksonomiaWstep && (
+          <p class="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">
+            {taksonomiaWstep}
+          </p>
+        )}
+
+        {klasyfikacjaLinie.length > 0 && (
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+              {isEn ? 'Full taxonomic classification' : 'Pełna klasyfikacja taksonomiczna'}
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+              {isEn
+                ? 'Based on international botanical databases such as Plants of the World Online (Kew Science) and APG phylogenetic classification:'
+                : 'Zgodnie z międzynarodowymi bazami botanicznymi, takimi jak Plants of the World Online (Kew Science) oraz systematyką filogenetyczną APG, pozycja tego taksonu wygląda następująco:'}
+            </p>
+            <ul class="list-disc list-inside space-y-1 text-sm text-slate-800 dark:text-slate-200">
+              {klasyfikacjaLinie.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {synonimyLinie.length > 0 && (
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+              {isEn ? 'Key synonyms' : 'Najważniejsze synonimy'}
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+              {isEn
+                ? 'Previously described under other names now treated as synonyms:'
+                : 'Roślina ta była w przeszłości opisywana pod innymi nazwami, które obecnie uznaje się za synonimy:'}
+            </p>
+            <ul class="list-disc list-inside space-y-1 text-sm text-slate-800 dark:text-slate-200">
+              {synonimyLinie.map((syn) => (
+                <li>{syn}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    )}
+
 
   <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
     <div class="p-6 sm:p-8">
