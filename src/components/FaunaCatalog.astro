@@ -1,0 +1,163 @@
+---
+import { withBase, type Lang } from '../i18n/utils';
+import TaxonomyFilter from './TaxonomyFilter.astro';
+import rybyData from '../data/ryby.json';
+import bezkregowceData from '../data/bezkregowce.json';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+
+const items = [
+  ...(rybyData as any[]).map((r) => ({ ...r, _group: 'fish' })),
+  ...(bezkregowceData as any[]).map((b) => ({ ...b, _group: 'invertebrates' })),
+].sort((a, b) =>
+  String(a.Nazwa_Lacinska || '').localeCompare(String(b.Nazwa_Lacinska || ''), 'pl')
+);
+---
+
+<div id="fauna-catalog-root">
+  <div class="mb-6">
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">
+      {isEn ? 'Fish & Invertebrates Database' : 'Baza ryb i bezkręgowców'}
+    </h1>
+    <p id="fauna-count" class="text-sm font-medium text-emerald-800 dark:text-emerald-400">
+      {isEn ? `Showing: ${items.length}` : `Wyświetlono: ${items.length} z ${items.length} gatunków`}
+    </p>
+  </div>
+
+  <section class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <input
+        type="text"
+        id="fauna-search"
+        placeholder={isEn ? 'Search Latin, Polish or trade name...' : 'Szukaj po nazwie łacińskiej, polskiej lub handlowej...'}
+        class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-4 py-2 text-sm"
+      />
+      <select
+        id="fauna-group"
+        class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm"
+      >
+        <option value="">{isEn ? 'All groups' : 'Wszystkie grupy'}</option>
+        <option value="fish">{isEn ? 'Fish' : 'Ryby'}</option>
+        <option value="invertebrates">{isEn ? 'Invertebrates' : 'Bezkręgowce'}</option>
+      </select>
+      <input
+        type="number"
+        id="fauna-volume"
+        placeholder={isEn ? 'Your tank (L)' : 'Twój litraż (L)'}
+        class="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm"
+      />
+    </div>
+  </section>
+
+  {items.some((i) => Array.isArray(i.Taksonomia_Lista) && i.Taksonomia_Lista.length > 0) && (
+    <div class="mb-6">
+      <TaxonomyFilter
+        items={items}
+        label={isEn ? 'Taxonomy & category' : 'Taksonomia i kategoria'}
+      />
+    </div>
+  )}
+
+  {items.length === 0 ? (
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+      {isEn ? 'No species exported yet.' : 'Brak wyeksportowanych gatunków w plikach ryby.json i bezkregowce.json.'}
+    </div>
+  ) : (
+    <ul id="fauna-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {items.map((item) => {
+        const folder = item._group === 'fish' ? 'ryby' : 'bezkregowce';
+        return (
+          <li
+            class="fauna-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm hover:border-emerald-500 transition flex flex-col justify-between gap-3 overflow-hidden"
+            data-group={item._group}
+            data-search={`${item.Nazwa_Lacinska || ''} ${item.Nazwa_PL || ''} ${item.Nazwa_Handlowa || ''}`.toLowerCase()}
+            data-volume={item.Min_Litraz_L ?? ''}
+            data-taxonomy={(item.Taksonomia_Lista || []).join(' > ')}
+          >
+            <div>
+              <a
+                href={withBase(`/${lang}/fauna/${item.Slug}/`)}
+                class="block relative h-36 -mx-4 -mt-4 mb-3 bg-gradient-to-br from-sky-50 to-teal-100 dark:from-slate-800 dark:to-slate-900 overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-slate-800"
+              >
+                <span class="text-3xl opacity-40 select-none">{item._group === 'fish' ? '🐟' : '🦐'}</span>
+                <img
+                  src={withBase(`/images/${folder}/${item.Slug}.webp`)}
+                  data-fallback={item.Zdjecie_URL || ''}
+                  alt={item.Nazwa_Lacinska}
+                  loading="lazy"
+                  class="absolute inset-0 w-full h-full object-cover"
+                  onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.style.display='none';}"
+                />
+              </a>
+
+              <a
+                href={withBase(`/${lang}/fauna/${item.Slug}/`)}
+                class="font-bold italic text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 text-base"
+              >
+                {item.Nazwa_Lacinska}
+              </a>
+              {item.Nazwa_PL && <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{item.Nazwa_PL}</p>}
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-500 dark:text-slate-400">
+                {item.Min_Litraz_L ? `od ${item.Min_Litraz_L} L` : '—'}
+              </span>
+              <a
+                href={withBase(`/${lang}/fauna/${item.Slug}/`)}
+                class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+              >
+                {isEn ? 'Details →' : 'Szczegóły →'}
+              </a>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+</div>
+
+<script is:inline>
+  (() => {
+    const cards = Array.from(document.querySelectorAll('.fauna-card'));
+    if (!cards.length) return;
+    let selectedTax = '';
+
+    const apply = () => {
+      const q = (document.getElementById('fauna-search')?.value || '').trim().toLowerCase();
+      const grp = document.getElementById('fauna-group')?.value || '';
+      const vol = parseFloat(document.getElementById('fauna-volume')?.value || '');
+      let shown = 0;
+
+      cards.forEach((c) => {
+        const d = c.dataset;
+        let ok = true;
+        if (q && !(d.search || '').includes(q)) ok = false;
+        if (ok && grp && d.group !== grp) ok = false;
+        if (ok && !isNaN(vol) && d.volume && vol < parseFloat(d.volume)) ok = false;
+        if (ok && selectedTax) {
+          const t = d.taxonomy || '';
+          ok = t === selectedTax || t.startsWith(`${selectedTax} > `);
+        }
+        c.style.display = ok ? 'flex' : 'none';
+        if (ok) shown++;
+      });
+
+      const counter = document.getElementById('fauna-count');
+      if (counter) counter.textContent = `Wyświetlono: ${shown} z ${cards.length} gatunków`;
+    };
+
+    ['fauna-search', 'fauna-group', 'fauna-volume'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', apply);
+    });
+    window.addEventListener('ea-taxonomy-change', (ev) => {
+      selectedTax = ev.detail?.path || '';
+      apply();
+    });
+  })();
+</script>

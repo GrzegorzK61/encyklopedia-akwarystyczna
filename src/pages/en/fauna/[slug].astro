@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaunaDetail from '../../../components/FaunaDetail.astro';
+import rybyData from '../../../data/ryby.json';
+import bezkregowceData from '../../../data/bezkregowce.json';
+import { withBase } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  const all = [...(rybyData as any[]), ...(bezkregowceData as any[])];
+  return all.map((item) => ({
+    params: { slug: item.Slug },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+---
+<BaseLayout title={item.Nazwa_Lacinska} lang="pl" switchLangUrl={withBase(`/en/fauna/${item.Slug}/`)}>
+  <FaunaDetail item={item} lang="pl" />
+</BaseLayout>

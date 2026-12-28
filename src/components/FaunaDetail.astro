@@ -1,0 +1,164 @@
+---
+import { useTranslations, withBase, type Lang } from '../i18n/utils';
+import zrodlaData from '../data/zrodla.json';
+
+interface Props {
+  item: any;
+  lang: Lang;
+}
+
+const { item, lang } = Astro.props;
+const t = useTranslations(lang);
+const isEn = lang === 'en';
+
+const isFish = item.Mod === 'fish';
+const imgFolder = isFish ? 'ryby' : 'bezkregowce';
+const autorstwo = String(item.Autorstwo || '').trim();
+const nazwaHandlowa = String(item.Nazwa_Handlowa || '').trim();
+const taksonomiaWstep = String(item.Taksonomia_Wstep || '').trim();
+
+const rankSplitPattern =
+  /\s+(?=(?:Domena|Królestwo|Podkrólestwo|Klad|Gromada|Typ|Podtyp|Nadklasa|Klasa|Podklasa|Grupa główna|Rząd|Podrząd|Rodzina|Podrodzina|Rodzaj|Gatunek)\s*[.:])/gi;
+
+const klasyfikacjaLinie = String(item.Klasyfikacja_Taksonomiczna || '')
+  .replace(/\\n/g, '\n')
+  .replace(rankSplitPattern, '\n')
+  .split(/\r?\n|[;；|→>]+/)
+  .map((line) => line.replace(/^[•\-*]\s*/, '').replace(/^([^.:]{2,40}):\s+/, '$1. ').trim())
+  .filter(Boolean);
+
+const synonimyLinie = String(item.Synonimy_Nazwy || '')
+  .replace(/\\n/g, '\n')
+  .split(/\r?\n|[;；]+/)
+  .map((line) => line.replace(/^[•\-*]\s*/, '').trim())
+  .filter(Boolean);
+
+const formatRange = (min: any, max: any, unit = '') => {
+  if (min !== null && min !== undefined && max !== null && max !== undefined) {
+    return min === max ? `${min} ${unit}`.trim() : `${min} – ${max} ${unit}`.trim();
+  }
+  if (min !== null && min !== undefined) return `${isEn ? 'from' : 'od'} ${min} ${unit}`.trim();
+  if (max !== null && max !== undefined) return `${isEn ? 'up to' : 'do'} ${max} ${unit}`.trim();
+  return '—';
+};
+
+const sourceLinksMap = item.Zrodla_Linki || {};
+const linkedSources = (item.ID_Zrodel || [])
+  .map((id: string) => {
+    const found = zrodlaData.find((s) => s.ID === id);
+    if (!found) return null;
+    return { ...found, directUrl: sourceLinksMap[id] || found.URL };
+  })
+  .filter(Boolean);
+---
+
+<div class="mb-6">
+  <a href={withBase(`/${lang}/fauna/`)} class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+    {isEn ? '← Back to fish & invertebrates' : '← Powrót do bazy ryb i bezkręgowców'}
+  </a>
+</div>
+
+<article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+  <div class="p-6 sm:p-8 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row gap-8 items-start">
+    <div class="w-full md:w-80 shrink-0 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800">
+      <img
+        src={withBase(`/images/${imgFolder}/${item.Slug}.webp`)}
+        data-fallback={item.Zdjecie_URL || ''}
+        alt={item.Nazwa_Lacinska}
+        class="w-full h-56 object-cover"
+        onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.parentElement.style.display='none';}"
+      />
+      {item.Zdjecie_Licencja && (
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 px-3 py-1.5 border-t border-slate-200 dark:border-slate-800">
+          Fot.: {item.Zdjecie_Licencja}
+        </p>
+      )}
+    </div>
+
+    <div class="flex-1">
+      <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
+        <span class="italic">{item.Nazwa_Lacinska}</span>
+        {autorstwo && <span class="font-semibold text-2xl text-slate-700 dark:text-slate-300"> {autorstwo}</span>}
+      </h1>
+      {item.Nazwa_PL && <p class="text-lg text-slate-600 dark:text-slate-400 mb-1">{item.Nazwa_PL}</p>}
+      {nazwaHandlowa && (
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+          <span class="font-semibold">{isEn ? 'Trade name:' : 'Nazwa handlowa:'}</span> {nazwaHandlowa}
+        </p>
+      )}
+      {item.Opis && <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base whitespace-pre-line mt-3">{item.Opis}</p>}
+    </div>
+  </div>
+
+  {(taksonomiaWstep || klasyfikacjaLinie.length > 0 || synonimyLinie.length > 0) && (
+    <section class="p-6 sm:p-8 border-b border-slate-200 dark:border-slate-800 space-y-6">
+      {taksonomiaWstep && <p class="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">{taksonomiaWstep}</p>}
+
+      {klasyfikacjaLinie.length > 0 && (
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+            {isEn ? 'Full taxonomic classification' : 'Pełna klasyfikacja taksonomiczna'}
+          </h2>
+          <ul class="list-disc list-inside space-y-1 text-sm text-slate-800 dark:text-slate-200">
+            {klasyfikacjaLinie.map((line) => <li>{line}</li>)}
+          </ul>
+        </div>
+      )}
+
+      {synonimyLinie.length > 0 && (
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+            {isEn ? 'Key synonyms' : 'Najważniejsze synonimy'}
+          </h2>
+          <ul class="list-disc list-inside space-y-1 text-sm text-slate-800 dark:text-slate-200">
+            {synonimyLinie.map((syn) => <li>{syn}</li>)}
+          </ul>
+        </div>
+      )}
+    </section>
+  )}
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+    <div class="p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">
+        {isEn ? 'Origin & Requirements' : 'Pochodzenie i wymagania'}
+      </h2>
+      <dl class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Region występowania</dt><dd class="font-medium text-right">{item.Region || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Pochodzenie</dt><dd class="font-medium text-right">{item.Pochodzenie || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Mikrosiedlisko</dt><dd class="font-medium text-right">{item.Mikrosiedlisko || '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Min. litraż</dt><dd class="font-medium text-right">{item.Min_Litraz_L ? `${item.Min_Litraz_L} L` : '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Maks. wielkość</dt><dd class="font-medium text-right">{item.Dlugosc_Ciala_Max_Cm ? `${item.Dlugosc_Ciala_Max_Cm} cm` : '—'}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Min. grupa</dt><dd class="font-medium text-right">{item.Min_Liczba_Sztuk ? `${item.Min_Liczba_Sztuk} szt.` : '—'}</dd></div>
+      </dl>
+    </div>
+
+    <div class="p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">
+        {isEn ? 'Water Parameters' : 'Parametry wody'}
+      </h2>
+      <dl class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Temperatura</dt><dd class="font-medium text-right">{formatRange(item.Temp_Min_C, item.Temp_Max_C, '°C')}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">pH</dt><dd class="font-medium text-right">{formatRange(item.pH_Min, item.pH_Max)}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">GH</dt><dd class="font-medium text-right">{formatRange(item.GH_Min_dGH, item.GH_Max_dGH, 'dGH')}</dd></div>
+        <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">KH</dt><dd class="font-medium text-right">{formatRange(item.KH_Min_dKH, item.KH_Max_dKH, 'dKH')}</dd></div>
+        {!isFish && (
+          <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">TDS</dt><dd class="font-medium text-right">{formatRange(item.TDS_Min, item.TDS_Max, 'ppm')}</dd></div>
+        )}
+      </dl>
+    </div>
+  </div>
+
+  <footer class="p-6 sm:p-8 bg-emerald-950 text-emerald-100 text-xs">
+    <h3 class="font-bold uppercase tracking-wider text-emerald-300 mb-2">{t('detail.sources')}</h3>
+    {linkedSources.length > 0 ? (
+      <ul class="list-disc list-inside space-y-1">
+        {linkedSources.map((src: any) => (
+          <li><a href={src.directUrl} target="_blank" rel="noopener noreferrer" class="underline hover:text-white">{src.Nazwa}</a> ({src.Kategoria})</li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-emerald-300/70">{isEn ? 'No source codes assigned.' : 'Brak przypisanych kodów źródeł.'}</p>
+    )}
+  </footer>
+</article>
