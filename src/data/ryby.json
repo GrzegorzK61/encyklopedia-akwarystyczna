@@ -1,0 +1,53 @@
+[
+  {
+    "Slug": "otocinclus-affinis",
+    "Mod": "fish",
+    "Status_Wpisu": "Gotowy",
+    "Sciezka_Taksonomii": "Teleostei > Siluriformes > Loricariidae > Hypoptopomatinae",
+    "ID_Zrodel": [
+      "FISHBASE",
+      "AQUAFISH"
+    ],
+    "Zrodla_Linki": {
+      "FISHBASE": "https://fishbase.se/summary/Otocinclus-affinis",
+      "AQUAFISH": "https://en.aqua-fish.net/fish/dwarf-otocinclus"
+    },
+    "Zdjecie_URL": "",
+    "Zdjecie_Licencja": "",
+    "Nazwa_Lacinska": "Otocinclus affinis",
+    "Rzad": "Siluriformes",
+    "Rodzina": "Loricariidae",
+    "Synonimy_Nazwy": "Macrotocinclus affinis",
+    "Min_Litraz_L": 40,
+    "Min_Dlugosc_Cm": 60,
+    "Dlugosc_Ciala_Max_Cm": 5,
+    "Min_Liczba_Sztuk": 5,
+    "Strefa_Plywania": "Przydenna",
+    "Temperament": "Spokojny",
+    "Nurt_Poziom": "",
+    "Bioload_Pkt": null,
+    "Temp_Min_C": 20,
+    "Temp_Max_C": 28,
+    "pH_Min": 6,
+    "pH_Max": 7.5,
+    "GH_Min_dGH": 4,
+    "GH_Max_dGH": 18,
+    "KH_Min_dKH": null,
+    "KH_Max_dKH": null,
+    "Tagi_Niezgodne": [],
+    "Nazwa_PL": "Zbrojnik karłowaty",
+    "Region": "Ameryka Południowa",
+    "Mikrosiedlisko": "Wody słodkie, strefa przydenna. Silnie porośnięte roślinnością cieki wodne, obszary z dużą ilością roślin i powierzchni porośniętych glonami.",
+    "Opis": "Niewielka, spokojna ryba z rodziny zbrojnikowatych (Loricariidae), podrodziny Hypoptopomatinae,  osiągająca 4–5 cm długości i żyjąca średnio 4–5 lat. Jest wrażliwa na pogorszenie jakości wody i wymaga dojrzałego, stabilnego biologicznie akwarium. Oddycha powietrzem atmosferycznym, gatunek głównie nocny i nieszkodliwy dla ludzi. Wymaga dojrzałego zbiornika o pojemności co najmniej 40 l oraz cotygodniowych podmian wody wynoszących przynajmniej 10%. W akwarium pełni funkcję ryby zjadającej glony porastające liście roślin, kamienie i szyby. W akwarium pełni funkcję ryby zjadającej glony porastające liście roślin, kamienie i szyby. Niewielki sum z rodziny zbrojnikowatych, osiągający maksymalnie 5.0 cm długości standardowej (SL). Gatunek głównie nocny. W obrębie rodzaju występuje fakultatywne oddychanie powietrzem atmosferycznym.",
+    "Pochodzenie": "Ameryka Południowa  – dorzecze Amazonki, okolice Rio de Janeiro w Brazylii oraz Peru.",
+    "Zachowanie": "Spokojny gatunek stadny, najlepiej trzymać w grupie co najmniej 5 osobników w dolnej strefie akwarium. Dobrze współżyje z łagodnymi rybami, takimi jak tetry, razbory, kiryski (Corydoras), brzanki wysmukłe, gupiki, danio pręgowane oraz gupiki Endlera. Aktywny głównie w nocy. Fakultatywne oddychanie powietrzem atmosferycznym. Ryby rozrzucają ikrę; wylęg następuje po około 24 godzinach. Gatunek spokojny i nieagresywny, zarówno wobec przedstawicieli własnego gatunku, jak i innych ryb. Towarzyski, preferuje życie w grupie. Przebywa głównie przy dnie i na powierzchniach porośniętych glonami. Nadaje się do akwarium towarzyskiego z niewielkimi, spokojnymi gatunkami.",
+    "Zywienie": "Roślinożerca: żywi się glonami, tabletkami pokarmowymi, spiruliną oraz sparzonymi warzywami. Narybek przyjmuje świeżo wylęgniętą artemię lub rozdrobnione płatki spiruliny. W warunkach akwariowych żeruje na roślinach i korzeniach. Przede wszystkim roślinożerny. Żywi się glonami porastającymi liście roślin, kamienie i szyby akwarium. Dietę należy uzupełniać waflami glonowymi, pokarmami ze spiruliną oraz sparzonymi warzywami, takimi jak cukinia, ogórek i groszek. Zalecane jest codzienne podawanie niewielkich porcji pokarmu.",
+    "Aranzacja": "Dojrzałe, gęsto obsadzone roślinami akwarium z licznymi powierzchniami porośniętymi glonami. Zalecane są rośliny o szerokich liściach, korzenie, kamienie oraz liczne kryjówki. Podłoże powinno być miękkie i gładkie, najlepiej z drobnego piasku lub zaokrąglonego żwiru, aby nie uszkadzać delikatnych wąsików. Wymagana dobra filtracja, wysoka jakość wody i regularne podmiany co najmniej 10% tygodniowo.",
+    "Taksonomia_Lista": [
+      "Teleostei",
+      "Siluriformes",
+      "Loricariidae",
+      "Hypoptopomatinae"
+    ]
+  }
+]
