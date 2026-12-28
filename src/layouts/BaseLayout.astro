@@ -31,7 +31,7 @@ const targetSwitchUrl = switchLangUrl || withBase(`/${otherLang}/`);
 
         <nav class="flex flex-wrap items-center gap-4 text-sm font-medium">
           <a href={withBase(`/${lang}/rosliny/`)} class="hover:text-emerald-200 transition">{t('nav.plants')}</a>
-          <a href={withBase(/${lang}/fauna/`)} class="hover:text-emerald-200 transition">{t('nav.fish')}</a>
+          <a href={withBase(`/${lang}/fauna/`)} class="hover:text-emerald-200 transition">{t('nav.fish')}</a>
           <span class="text-emerald-400/70 cursor-not-allowed" title={t('status.wip')}>{t('nav.algae')}</span>
           <span class="text-emerald-400/70 cursor-not-allowed" title={t('status.wip')}>{t('nav.chemistry')}</span>
           <span class="text-emerald-400/70 cursor-not-allowed" title={t('status.wip')}>{t('nav.equipment')}</span>
