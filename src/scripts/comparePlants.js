@@ -91,7 +91,6 @@ export function initComparePlants() {
 
     const rows = [
       { label: lang === 'pl' ? 'Nazwa potoczna' : 'Common name', get: (p) => (lang === 'en' ? (p.Nazwa_EN || p.Nazwa_PL) : p.Nazwa_PL) || '—' },
-      { label: lang === 'pl' ? 'Rodzina botaniczna' : 'Botanical family', get: (p) => p.Rodzina_Botaniczna || '—' },
       { label: lang === 'pl' ? 'Plan w akwarium' : 'Placement', get: (p) => p.Plan_Akwarium || '—' },
       { label: lang === 'pl' ? 'Typ wzrostu' : 'Growth type', get: (p) => p.Typ_Wzrostu || '—' },
       { label: lang === 'pl' ? 'Kolor liści' : 'Leaf color', get: (p) => p.Kolor_Lisci || '—' },
