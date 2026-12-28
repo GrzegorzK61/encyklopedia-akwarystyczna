@@ -41,13 +41,24 @@ const autorstwo = String(plant.Autorstwo || '').trim();
 const nazwaHandlowa = String(plant.Nazwa_Handlowa || '').trim();
 const taksonomiaWstep = String(plant.Taksonomia_Wstep || '').trim();
 
+const rankSplitPattern =
+  /\s+(?=(?:Domena|Królestwo|Podkrólestwo|Klad|Gromada|Typ|Klasa|Podklasa|Grupa główna|Rząd|Podrząd|Rodzina|Podrodzina|Rodzaj|Gatunek)\s*[.:])/gi;
+
 const klasyfikacjaLinie = String(plant.Klasyfikacja_Taksonomiczna || '')
-  .split(/\r?\n/)
-  .map((line) => line.replace(/^[•\-*]\s*/, '').trim())
+  .replace(/\\n/g, '\n')
+  .replace(rankSplitPattern, '\n')
+  .split(/\r?\n|[;；|→>]+/)
+  .map((line) =>
+    line
+      .replace(/^[•\-*]\s*/, '')
+      .replace(/^([^.:]{2,40}):\s+/, '$1. ')
+      .trim()
+  )
   .filter(Boolean);
 
 const synonimyLinie = String(plant.Synonimy_Nazwy || '')
-  .split(/\r?\n|;/)
+  .replace(/\\n/g, '\n')
+  .split(/\r?\n|[;；]+/)
   .map((line) => line.replace(/^[•\-*]\s*/, '').trim())
   .filter(Boolean);
 
