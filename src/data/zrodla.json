@@ -47,5 +47,47 @@
     "URL": "https://powo.science.kew.org/",
     "Kategoria": "Rośliny",
     "Jezyk": "EN"
+  },
+  {
+    "ID": "SEALIFEBASE",
+    "Nazwa": "SeaLifeBase (Global Information System on Marine and Freshwater Non-Fish Organisms)",
+    "URL": "https://sealifebase.ca",
+    "Kategoria": "Rośliny / Bezkręgowce / Glony",
+    "Jezyk": "EN"
+  },
+  {
+    "ID": "WORMS",
+    "Nazwa": "World Register of Marine Species (WoRMS Editorial Board)",
+    "URL": "https://www.marinespecies.org",
+    "Kategoria": "Rośliny / Ryby / Bezkręgowce",
+    "Jezyk": "EN"
+  },
+  {
+    "ID": "INATURALIST",
+    "Nazwa": "iNaturalist (iNaturalist, 501(c)(3) nonprofit)",
+    "URL": "https://www.inaturalist.org",
+    "Kategoria": "Rośliny / Ryby / Bezkręgowce",
+    "Jezyk": "EN"
+  },
+  {
+    "ID": "FISHIPEDIA",
+    "Nazwa": "Fishipedia",
+    "URL": "https://fishi-pedia.com",
+    "Kategoria": "Rośliny / Ryby / Bezkręgowce",
+    "Jezyk": "EN"
+  },
+  {
+    "ID": "ROSLINYAKWARIOWE",
+    "Nazwa": "RoślinyAkwariowe.pl",
+    "URL": "https://roslinyakwariowe.pl",
+    "Kategoria": "Rośliny",
+    "Jezyk": "PL"
+  },
+  {
+    "ID": "KREWETKIWAKWARIUM",
+    "Nazwa": "KrewetkiwAkwarium.pl",
+    "URL": "https://krewetkiwakwarium.pl",
+    "Kategoria": "Bezkręgowce",
+    "Jezyk": "PL"
   }
 ]
