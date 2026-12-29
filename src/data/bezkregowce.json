@@ -49,5 +49,67 @@
     "Taksonomia_Lista": [
       "Malacostraca | Decapoda | Atyidae | Caridina"
     ]
+  },
+  {
+    "Slug": "clea-helena",
+    "Mod": "invertebrates",
+    "Status_Wpisu": "Gotowy",
+    "Sciezka_Taksonomii": "Animalia > Mollusca > Gastropoda > Caenogastropoda > Neogastropoda > Buccinoidea > Nassariidae > Anentominae > Anentome > Anentome helena",
+    "ID_Zrodel": [
+      "WORMS",
+      "INATURALIST",
+      "FISHIPEDIA"
+    ],
+    "Zrodla_Linki": {
+      "WORMS": "https://www.marinespecies.org/aphia.php?p=taxlist&tName=Clea+helena",
+      "INATURALIST": "https://www.inaturalist.org/taxa/888479-Anentome-helena",
+      "FISHIPEDIA": "https://www.fishi-pedia.com/molluscs/clea-helena"
+    },
+    "Zdjecie_URL": "",
+    "Zdjecie_Licencja": "",
+    "Nazwa_Lacinska": "Clea helena",
+    "Gromada": "",
+    "Rodzina": "",
+    "Synonimy_Nazwy": "Anentome helena (von dem Busch, 1847)\nClea (Anentome) helena (von dem Busch, 1847)\nClea (Anentome) fusiformis (Deshayes, 1876)\nCanidia fusiformis Deshayes, 1876\nCanidia harmandiana Rochebrune, 1881\nCanidia helena (von dem Busch, 1847)\nCanidia helena var. rotundicosta Schepman, 1891\nCanidia helena var. rotundicosta f. angustior Schepman, 1891",
+    "Min_Litraz_L": 10,
+    "Dlugosc_Ciala_Max_Cm": 2,
+    "Min_Liczba_Sztuk": null,
+    "Wrazliwosc_Cu": null,
+    "Nurt_Poziom": "",
+    "Bioload_Pkt": null,
+    "Temp_Min_C": 22,
+    "Temp_Max_C": 28,
+    "pH_Min": null,
+    "pH_Max": null,
+    "GH_Min_dGH": null,
+    "GH_Max_dGH": null,
+    "KH_Min_dKH": null,
+    "KH_Max_dKH": null,
+    "TDS_Min": null,
+    "TDS_Max": null,
+    "Autorstwo": "von dem Busch, 1847",
+    "Nazwa_Handlowa": "Assassin Snail",
+    "Nazwa_PL": "",
+    "Region": "Azja Południowo-Wschodnia (Indonezja, Tajlandia, Malezja)",
+    "Mikrosiedlisko": "",
+    "Opis": "Drapieżny ślimak słodkowodny wyposażony w wieczko (operculum), należący do rodziny Nassariidae (w opisie z Wikipedii na karcie angielskiej wskazano też rodzinę Buccinidae). Jest rozdzielnopłciowy i często utrzymywany w akwariach w celu ograniczania populacji innych ślimaków.\nNiewielki ślimak słodkowodny (1,5–2 cm) o stonowanym ubarwieniu i ukośnych pasach, wyposażony w tarkę (radulę) i pozbawiony chromatoforów; w bazie Fishipedia oznaczony jako gatunek o samotniczym trybie życia, wymagający utrzymywania azotanów poniżej 50 mg/l oraz comiesięcznych podmian 20–30% wody.",
+    "Pochodzenie": "Pochodzi z Azji Południowo-Wschodniej (Indonezja, Tajlandia, Malezja).",
+    "Zachowanie": "Drapieżnik polujący na inne gatunki ślimaków wodnych.\nNiewielki ślimak słodkowodny (1,5–2 cm) o stonowanym ubarwieniu i ukośnych pasach, wyposażony w tarkę (radulę) i pozbawiony chromatoforów; w bazie Fishipedia oznaczony jako gatunek o samotniczym trybie życia, wymagający utrzymywania azotanów poniżej 50 mg/l oraz comiesięcznych podmian 20–30% wody.\nProwadzi samotniczy tryb życia; jest niezgodna z innymi mięczakami i nie powinna być trzymana z dużymi skorupiakami ani dużymi rybami, które mogą na nią polować.",
+    "Zywienie": "Odżywia się bezkręgowcami wodnymi (np. robakami), poluje na inne ślimaki wodne i zjada martwe organizmy.\nMięsożerna; należy karmić umiarkowanie kilkoma małymi porcjami zjadanymi w ciągu 2–3 minut, dbając o dostęp osobników dennych do pokarmu.",
+    "Wrazliwosc_Chemia": "",
+    "Taksonomia_Wstep": "W bazie WoRMS nazwa Clea helena (von dem Busch, 1847) jest traktowana jako synonim (reprezentacja alternatywna podrodzaju Clea (Anentome) helena) zaakceptowanej nazwy Anentome helena (von dem Busch, 1847).\nW bazie iNaturalist takson Clea helena jest oznaczony jako nieaktywny (Inactive Taxon), a właściwą, aktywną nazwą jest Anentome helena.",
+    "Klasyfikacja_Taksonomiczna": "Królestwo. Zwierzęta (Animalia)\nTyp. Mięczaki (Mollusca)\nGromada. Ślimaki (Gastropoda)\nPodgromada. Caenogastropoda\nRząd. Neogastropoda\nNadrodzina. Buccinoidea\nRodzina. Nassariidae\nPodrodzina. Anentominae\nRodzaj. Anentome\nGatunek. Anentome helena",
+    "Taksonomia_Lista": [
+      "Animalia",
+      "Mollusca",
+      "Gastropoda",
+      "Caenogastropoda",
+      "Neogastropoda",
+      "Buccinoidea",
+      "Nassariidae",
+      "Anentominae",
+      "Anentome",
+      "Anentome helena"
+    ]
   }
 ]
